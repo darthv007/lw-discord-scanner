@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LW Scanner</title>
+<style>
+:root{--bg:#0f1116;--panel:#171b23;--panel2:#1d2330;--line:#2b3342;--text:#f3f5f8;--muted:#9da7b5;--accent:#4f82ff;--green:#62d99a;--orange:#ffbd4a;--red:#ff6464}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+header{padding:14px 16px;background:linear-gradient(180deg,#1a1f28,#14181f);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:20px;font-weight:800}.small{font-size:12px;color:var(--muted)}
+select,input,button{font:inherit}.select,button,input{background:#0f131a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.select{min-width:180px}button{cursor:pointer}button:hover{border-color:#4969a8}.primary{background:var(--accent);border-color:var(--accent)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.pill{padding:6px 9px;background:#0e1218;border:1px solid var(--line);border-radius:999px;font-size:12px;color:#dce2ea}
+.tabs{display:flex;gap:6px;overflow:auto;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:81px;z-index:15}.tab{white-space:nowrap;padding:9px 13px;border-radius:8px;background:#11161e;border:1px solid var(--line)}.tab.active{background:#243968;border-color:#4b74ca}
+.controls{padding:10px 12px;background:var(--panel);display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}.controls input[type=text]{min-width:220px}.controls input[type=number]{width:105px}.hint{color:var(--muted);font-size:12px}
+.wrap{overflow:auto;max-height:calc(100vh - 195px)}table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px}th{position:sticky;top:0;background:#202733;padding:10px;text-align:left;white-space:nowrap;border-bottom:1px solid #3a4353;cursor:pointer}td{padding:8px 10px;border-bottom:1px solid #242b37;white-space:nowrap}tr:hover td{background:#161c26}.empty{padding:40px;text-align:center;color:var(--muted)}
+.count{font-weight:800}.green{color:var(--green)}.orange{color:var(--orange)}.red{color:var(--red)}.star{letter-spacing:1px;color:#ffd35a}.power{font-variant-numeric:tabular-nums}
+.footer{padding:10px 12px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:700px){.top{align-items:flex-start}.wrap{max-height:calc(100vh - 260px)}.controls input[type=text]{width:100%;min-width:0}.select{flex:1;min-width:140px}.meta{gap:6px}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">⚔️ LW Scanner</div>
+      <div class="small">Shared scanner snapshot — browser-side filtering, sorting and countdowns</div>
+    </div>
+    <select id="serverSelect" class="select" aria-label="Server"></select>
+  </div>
+  <div class="meta">
+    <span id="serverPill" class="pill">Server —</span>
+    <span id="sourcePill" class="pill">Source —</span>
+    <span id="expiryPill" class="pill">Expires —</span>
+    <span id="tzPill" class="pill">Local TZ —</span>
+  </div>
+</header>
+<div id="tabs" class="tabs"></div>
+<div id="controls" class="controls"></div>
+<div class="footer"><span id="status">Loading…</span> · <span id="rowsInfo">0 rows</span><span style="float:right"><button id="prevBtn">← Prev</button> <span id="pageInfo" class="small">1 / 1</span> <button id="nextBtn">Next →</button></span></div>
+<div class="wrap" id="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+
+<script>
+const BASE=(window.LW_DATA_BASE||'').replace(/\/$/,'');
+const TAB_ORDER=['tasks','players','resources','trucks','squads'];
+const LABELS={tasks:'Tasks',players:'Players',resources:'Resources',trucks:'Trucks',squads:'Squads'};
+const CFG={
+ tasks:{filters:[['Category','__task_category',['','Ready to Plunder','Active','Completed with Plunder','Exhausted']],['Star','task_star'],['Rarity','task_rarity'],['Color','task_color'],['Plunderable','plunderable',['','True','False']],['Shiny','special_shiny',['','True','False']],['Alliance','owner_alliance'],['Plunders Left','plunders_left']],sorts:[['Stars','task_star','num'],['Plunders Left','plunders_left','num'],['Expiry','task_end_utc','date'],['Last Seen','last_seen_utc','date'],['Owner','owner_name','text'],['Alliance','owner_alliance','text'],['X','x','num'],['Y','y','num']]},
+ players:{filters:[['Alliance','display_alliance'],['Activity','activity_tier'],['Recently Active','recently_active',['','True','False']]],sorts:[['Power','power_value','num'],['Troops','troops_value','num'],['HQ Level','hq_level','num'],['Shield Time Remaining','shield_until','date'],['Last Seen','last_seen_utc','date'],['Name','display_name','text'],['X','x','num'],['Y','y','num']]},
+ resources:{filters:[['Resource Level','resource_level'],['Family','resource_family'],['Occupied','occupied',['','True','False']],['Gathering','gathering_status'],['Alliance','occupier_alliance']],sorts:[['Resource Level','resource_level','num'],['Squad Power','squad_power','num'],['Last Seen','last_seen_utc','date'],['X','x','num'],['Y','y','num'],['Owner','owner_name','text']]},
+ trucks:{filters:[['Alliance','truck_alliance'],['Country','country'],['HQ','truck_hq'],['Squad Type','squad_type'],['Status','truck_status'],['Plunderable','plunderable_at_capture_end',['','True','False']],['Tier','truck_tier']],sorts:[['Squad Power','squad_power','num'],['Arrival','arrival_seconds','num'],['Plunders Left','truck_plunders_left','num'],['Last Updated','live_updated_at','date'],['Owner','owner_name','text']]},
+ squads:{filters:[['Alliance','alliance'],['Squad Type','squad_type'],['Source','source'],['Slot','slot_label']],sorts:[['Power','power','num'],['Last Seen','last_seen','date'],['Player','player_name','text'],['Alliance','alliance','text'],['Squad Type','squad_type','text']]}
+};
+const preferred={
+ tasks:['task_star','task_label','x','y','plunders_left','plunderable','task_status','task_end_utc','task_map_expiry_utc','owner_name','owner_alliance','special_shiny'],
+ players:['display_name','display_alliance','hq_level','power_value','troops_value','x','y','shield_until','activity_tier','last_seen_utc'],
+ resources:['resource_level','resource_family','x','y','occupied','owner_name','occupier_alliance','squad_power','gathering_status','last_seen_utc'],
+ trucks:['truck_name','truck_alliance','truck_hq','squad_power','squad_type','live_x','live_y','truck_status','truck_plunders_left','arrival_seconds','live_updated_at'],
+ squads:['player_name','alliance','squad_type','power','source','slot_label','last_seen']
+};
+let indexData=null,currentServer='',tab='tasks',rows=[],cache=new Map(),sortKey='',sortDir='asc',page=1,pageSize=100;
+const el=id=>document.getElementById(id); const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeBase(){if(!BASE||BASE.includes('YOUR_REPO')){el('status').textContent='Set viewer/config.js → LW_DATA_BASE first.';return false}return true}
+function url(p){return `${BASE}/${p.replace(/^\//,'')}`}
+async function getJson(u,cacheKey){if(cache.has(cacheKey))return cache.get(cacheKey);let r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(`${r.status} ${u}`);let j=await r.json();cache.set(cacheKey,j);return j}
+function localTz(){return Intl.DateTimeFormat().resolvedOptions().timeZone||'Local'}
+function fmtTime(v){const d=new Date(v);return Number.isNaN(d.getTime())?String(v||''):d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})}
+function fmtUtc(v){return v?new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium',timeZone:'UTC'})+' UTC':'—'}
+function formatPower(v){const raw=String(v??'').trim();if(!raw)return '';let n=Number(raw.replace(/,/g,''));if(!Number.isFinite(n))return raw;if(n===0)return '0';return (n/1e6).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')+'M'}
+function dateValue(v){const t=Date.parse(v||'');return Number.isFinite(t)?t:0}
+function countdownHtml(v){const t=dateValue(v);if(!t)return esc(v);let s=Math.floor((t-Date.now())/1000);if(s<=0)return `<span class="count red" data-end="${t}">EXPIRED</span>`;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;let c=h===0&&m<5?'red':h===0&&m<10?'orange':'green';return `<span class="count ${c}" data-end="${t}">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span>`}
+function countdownTick(){document.querySelectorAll('[data-end]').forEach(n=>{let s=Math.floor((Number(n.dataset.end)-Date.now())/1000);if(s<=0){n.textContent='EXPIRED';n.className='count red';return}let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;n.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`})}
+function unique(rows,k){return [...new Set(rows.map(r=>String(r[k]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}))}
+function taskCategory(r){const st=String(r.task_status_at_last_seen??'').toLowerCase();const ts=String(r.task_status??'').toLowerCase();const left=Number(r.plunders_left)||0;const completed=st==='completed_on_map'||String(r.remaining_text??'').toLowerCase()==='complete'||ts==='ready to plunder'||ts==='exhausted';const active=!completed||ts==='active';if(active||left>=1&&completed)return 'Ready to Plunder';return completed?'Exhausted':ts||'Unknown'}
+function taskCatMatch(r,v){if(!v)return true;const c=taskCategory(r);if(v==='Ready to Plunder')return c==='Ready to Plunder';if(v==='Active'){const st=String(r.task_status_at_last_seen??'').toLowerCase();const ts=String(r.task_status??'').toLowerCase();const completed=st==='completed_on_map'||String(r.remaining_text??'').toLowerCase()==='complete'||ts==='ready to plunder'||ts==='exhausted';return !completed||ts==='active'}if(v==='Completed with Plunder')return c==='Ready to Plunder'&&Number(r.plunders_left||0)>0&&String(r.task_status??'').toLowerCase()!=='active';if(v==='Exhausted')return c==='Exhausted';return true}
+function setupTabs(){el('tabs').innerHTML=TAB_ORDER.filter(t=>(indexData?.servers.find(s=>String(s.server)===String(currentServer))?.tabs||[]).includes(t)).map(t=>`<button class="tab ${tab===t?'active':''}" onclick="switchTab('${t}')">${LABELS[t]}</button>`).join('')}
+function switchTab(t){tab=t;sortKey='';sortDir='asc';page=1;loadTab()}
+el('prevBtn').onclick=()=>{if(page>1){page--;renderTable()}};el('nextBtn').onclick=()=>{page++;renderTable()};
+function setupServerSelect(){const active=indexData.servers.filter(s=>Date.parse(s.expires_utc)>Date.now());el('serverSelect').innerHTML=active.map(s=>`<option value="${esc(s.server)}">Server ${esc(s.server)} — ${fmtTime(s.uploaded_utc)}</option>`).join('');if(!active.length){el('status').textContent='No active scans.';return}if(!active.some(s=>String(s.server)===String(currentServer)))currentServer=String(active[0].server);el('serverSelect').value=currentServer;el('serverSelect').onchange=()=>{currentServer=el('serverSelect').value;tab='tasks';sortKey='';loadTab()}}
+function renderHeader(){const s=indexData.servers.find(x=>String(x.server)===String(currentServer));el('serverPill').textContent=`Server ${s?.server||'—'}`;el('sourcePill').textContent=`Source UTC ${fmtUtc(s?.latest_source_utc)}`;el('expiryPill').textContent=`Expires ${fmtTime(s?.expires_utc)}`;el('tzPill').textContent=`Local TZ ${localTz()}`}
+function renderControls(){const c=CFG[tab];let h='<input id="search" type="text" placeholder="Search data…">';for(const f of c.filters){const vals=f[2]||unique(rows,f[1]);h+=`<select data-f="${esc(f[1])}" class="select"><option value="">${esc(f[0])}: All</option>${vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select>`}if(tab==='players')h+='<input id="hqMin" type="number" min="0" max="99" placeholder="Min HQ"><input id="hqMax" type="number" min="0" max="99" placeholder="Max HQ">';h+=`<select id="sort" class="select"><option value="">Sort By: Default</option>${c.sorts.map(s=>`<option value="${s[1]}">${s[0]}</option>`).join('')}</select><select id="direction" class="select"><option value="asc">Ascending ↑</option><option value="desc">Descending ↓</option></select><select id="pageSize" class="select"><option value="50">50 rows</option><option value="100" selected>100 rows</option><option value="250">250 rows</option><option value="500">500 rows</option><option value="1000">1,000 rows</option><option value="all">All rows</option></select><button onclick="resetView()">Reset</button>`;el('controls').innerHTML=h;el('direction').value=sortDir;el('sort').value=sortKey;el('search').oninput=()=>{page=1;renderTable()};el('controls').querySelectorAll('select[data-f]').forEach(x=>x.onchange=()=>{page=1;renderTable()});if(tab==='players'){for(const id of ['hqMin','hqMax'])el(id).oninput=()=>{page=1;renderTable()}}el('sort').onchange=()=>{sortKey=el('sort').value;sortDir=el('direction').value;page=1;renderTable()};el('direction').onchange=()=>{sortDir=el('direction').value;page=1;renderTable()};el('pageSize').onchange=()=>{pageSize=el('pageSize').value==='all'?'all':Number(el('pageSize').value);page=1;renderTable()}}
+function resetView(){sortKey='';sortDir='asc';page=1;renderControls();renderTable()}
+function filterRows(){let x=rows.slice();const q=(el('search')?.value||'').toLowerCase().trim();if(q)x=x.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q));el('controls').querySelectorAll('select[data-f]').forEach(s=>{if(!s.value)return;if(s.dataset.f==='__task_category')x=x.filter(r=>taskCatMatch(r,s.value));else x=x.filter(r=>String(r[s.dataset.f]??'')===s.value)});if(tab==='players'){const mi=el('hqMin')?.value,ma=el('hqMax')?.value;if(mi!=='')x=x.filter(r=>(Number(r.hq_level)||0)>=Number(mi));if(ma!=='')x=x.filter(r=>(Number(r.hq_level)||0)<=Number(ma))}return x}
+function sortRows(x){if(!sortKey)return x;const type=(CFG[tab].sorts.find(s=>s[1]===sortKey)||[])[2]||'text';return x.sort((a,b)=>{let av=a[sortKey]??'',bv=b[sortKey]??'';if(type==='num'){av=Number(av)||0;bv=Number(bv)||0}else if(type==='date'){av=dateValue(av);bv=dateValue(bv)}else{av=String(av).toLowerCase();bv=String(bv).toLowerCase()}if(av<bv)return sortDir==='asc'?-1:1;if(av>bv)return sortDir==='asc'?1:-1;return 0})}
+function headerSort(k){if(!CFG[tab].sorts.some(s=>s[1]===k))return;if(sortKey===k)sortDir=sortDir==='asc'?'desc':'asc';else{sortKey=k;sortDir='asc'}renderControls();renderTable()}
+function headerValue(key){return key.replaceAll('_',' ').replace(/\b\w/g,m=>m.toUpperCase())}
+function renderTable(){const f=sortRows(filterRows());const cols=preferred[tab].filter(k=>f.some(r=>Object.prototype.hasOwnProperty.call(r,k))||rows.some(r=>Object.prototype.hasOwnProperty.call(r,k)));const size=pageSize==='all'?Math.max(f.length,1):pageSize;const pages=Math.max(1,Math.ceil(f.length/size));if(page>pages)page=pages;const start=(page-1)*size,shown=pageSize==='all'?f:f.slice(start,start+size);el('thead').innerHTML=`<tr>${cols.map(k=>`<th onclick="headerSort('${k}')">${esc(headerValue(k))} ${sortKey===k?(sortDir==='asc'?'↑':'↓'):'↕'}</th>`).join('')}</tr>`;el('tbody').innerHTML=shown.map(r=>`<tr>${cols.map(k=>{let v=r[k]??'';if(['task_end_utc','task_map_expiry_utc','shield_until','last_seen_utc','last_seen','live_updated_at','arrive_utc'].includes(k)&&v)return `<td>${countdownHtml(v)}</td>`;if(k==='task_status')return `<td>${esc(taskCategory(r))}</td>`;if(k==='task_star')return `<td class="star">${'★'.repeat(Number(v)||0)}</td>`;if(['power_value','power','squad_power','troops_value'].includes(k))return `<td class="power">${esc(formatPower(v))}</td>`;return `<td>${esc(v)}</td>`}).join('')}</tr>`).join('')||'<tr><td class="empty">No matching data</td></tr>';el('rowsInfo').textContent=`${f.length.toLocaleString()} matching / ${rows.length.toLocaleString()} total`;el('pageInfo').textContent=pageSize==='all'?`All rows`:`${page} / ${pages}`;el('prevBtn').disabled=page<=1||pageSize==='all';el('nextBtn').disabled=page>=pages||pageSize==='all';el('status').textContent=`${LABELS[tab]} · ${fmtTime(new Date())} ${localTz()}`;el('wrap').scrollTop=0}
+async function loadTab(){if(!safeBase())return;const s=indexData.servers.find(x=>String(x.server)===String(currentServer));if(!s)return;renderHeader();setupTabs();const key=`${currentServer}:${s.uploaded_utc}:${tab}`;const cached=cache.get(key);if(cached){rows=cached;renderControls();renderTable();return}el('status').textContent=`Loading ${LABELS[tab]}…`;try{rows=await getJson(url(`servers/${encodeURIComponent(currentServer)}/${tab}.json`),key);cache.set(key,rows);renderControls();renderTable()}catch(e){rows=[];renderControls();el('tbody').innerHTML=`<tr><td class="empty">${esc(e.message)}</td></tr>`;el('status').textContent='Data load failed'}}
+async function boot(){if(!safeBase())return;try{indexData=await getJson(url('servers.json'),'index');setupServerSelect();setupTabs();renderHeader();await loadTab()}catch(e){el('status').textContent='Could not load scanner server list: '+e.message}}
+setInterval(countdownTick,1000);boot();
+</script>
+</body>
+</html>
