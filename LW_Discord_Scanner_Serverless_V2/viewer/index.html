@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1116">
+<title>LW Scanner</title>
+
+<style>
+:root{
+  --bg:#0f1116;
+  --panel:#171b23;
+  --panel2:#1d2330;
+  --line:#2b3342;
+  --text:#f3f5f8;
+  --muted:#9da7b5;
+  --accent:#4f82ff;
+  --green:#62d99a;
+  --orange:#ffbd4a;
+  --red:#ff6464;
+}
+
+/* =========================================================
+   GLOBAL
+   ========================================================= */
+
+*,
+*::before,
+*::after{
+  box-sizing:border-box;
+}
+
+html{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:hidden;
+}
+
+body{
+  margin:0;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+select,
+input,
+button{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+header{
+  width:100%;
+  padding:14px 16px;
+  background:linear-gradient(180deg,#1a1f28,#14181f);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:30;
+}
+
+.top{
+  width:100%;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+
+.brand{
+  font-size:20px;
+  font-weight:800;
+  line-height:1.2;
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.select,
+button,
+input{
+  background:#0f131a;
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 11px;
+  min-width:0;
+}
+
+.select{
+  min-width:180px;
+}
+
+button:hover{
+  border-color:#4969a8;
+}
+
+.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+}
+
+#serverSelect{
+  max-width:100%;
+}
+
+/* =========================================================
+   META
+   ========================================================= */
+
+.meta{
+  width:100%;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+.pill{
+  padding:6px 9px;
+  background:#0e1218;
+  border:1px solid var(--line);
+  border-radius:999px;
+  font-size:12px;
+  color:#dce2ea;
+  white-space:nowrap;
+}
+
+/* =========================================================
+   TABS
+   ========================================================= */
+
+.tabs{
+  width:100%;
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:10px 12px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:81px;
+  z-index:20;
+  scrollbar-width:none;
+}
+
+.tabs::-webkit-scrollbar{
+  display:none;
+}
+
+.tab{
+  flex:0 0 auto;
+  white-space:nowrap;
+  padding:9px 13px;
+  border-radius:8px;
+  background:#11161e;
+  border:1px solid var(--line);
+  color:var(--text);
+}
+
+.tab.active{
+  background:#243968;
+  border-color:#4b74ca;
+}
+
+/* =========================================================
+   FILTERS
+   ========================================================= */
+
+.controls{
+  width:100%;
+  padding:10px 12px;
+  background:var(--panel);
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+}
+
+.controls input[type=text]{
+  min-width:220px;
+}
+
+.controls input[type=number]{
+  width:105px;
+}
+
+.hint{
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* =========================================================
+   RESULTS BAR
+   ========================================================= */
+
+.results-bar{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  gap:8px;
+
+  padding:7px 12px;
+
+  background:#11151c;
+  border-bottom:1px solid var(--line);
+
+  overflow:hidden;
+}
+
+.results-info{
+  flex:1 1 auto;
+  min-width:0;
+
+  color:var(--muted);
+  font-size:12px;
+
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.pagination{
+  flex:0 0 auto;
+
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+
+  gap:4px;
+
+  white-space:nowrap;
+}
+
+.pagination button{
+  height:34px;
+  padding:5px 9px;
+  min-width:38px;
+  white-space:nowrap;
+  font-size:12px;
+}
+
+.page-info{
+  min-width:38px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  white-space:nowrap;
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.wrap{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+
+  overflow:auto;
+
+  max-height:calc(100vh - 240px);
+
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+
+table{
+  width:100%;
+  min-width:760px;
+
+  border-collapse:collapse;
+
+  font-size:12.5px;
+}
+
+th{
+  position:sticky;
+  top:0;
+  z-index:5;
+
+  background:#202733;
+
+  padding:10px;
+
+  text-align:left;
+
+  white-space:nowrap;
+
+  border-bottom:1px solid #3a4353;
+
+  cursor:pointer;
+}
+
+td{
+  padding:8px 10px;
+
+  border-bottom:1px solid #242b37;
+
+  white-space:nowrap;
+
+  vertical-align:middle;
+}
+
+tr:hover td{
+  background:#161c26;
+}
+
+.empty{
+  padding:40px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.count{
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+
+.green{
+  color:var(--green);
+}
+
+.orange{
+  color:var(--orange);
+}
+
+.red{
+  color:var(--red);
+}
+
+.star{
+  letter-spacing:1px;
+  color:#ffd35a;
+}
+
+.power{
+  font-variant-numeric:tabular-nums;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.footer{
+  padding:10px 12px;
+  color:var(--muted);
+  font-size:12px;
+  border-top:1px solid var(--line);
+}
+
+/* =========================================================
+   RESPONSIVE: desktop-only and mobile-only helpers
+   ========================================================= */
+.group{display:contents}
+.m-only,.narrow,.cards{display:none}
+
+@media (max-width:768px), (max-width:950px) and (max-height:500px){
+  .m-only{display:block}
+  .narrow{display:inline}
+  .wide,.small,#serverPill{display:none}
+
+  header{position:static;padding:8px 10px}
+  .top{flex-wrap:nowrap}
+  .brand{font-size:17px;white-space:nowrap}
+  #serverSelect{flex:1;min-width:0;max-width:220px;font-size:16px;padding:6px}
+  .meta{gap:2px 12px;margin-top:4px}
+  .pill{padding:0;border:0;background:none;font-size:11px;color:var(--muted);white-space:normal}
+
+  .tabs{top:0;padding:6px 8px;gap:4px}
+  .tab{flex:1 0 auto;min-height:36px;padding:6px 8px;font-size:13px}
+
+  .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px}
+  .controls input,.controls select,.controls button{width:100%;min-width:0!important;height:40px;font-size:16px;padding:6px 8px}
+  .controls #search{grid-column:1/-1}
+  .controls .group,.controls .reset{display:none}
+  .controls.show-filters .filters,.controls.show-sort .sort{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .controls.show-filters .reset,.controls.show-sort .reset{display:block;grid-column:1/-1}
+  .controls button[aria-expanded="true"]{border-color:var(--accent);background:#243968}
+
+  .results-bar{padding:6px 8px}
+  .pagination button{width:40px;height:36px;padding:0;font-size:20px}
+
+  .wrap{max-height:none;overflow:visible}
+  .wrap table{display:none}
+  .cards{display:block;padding:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;overflow-wrap:anywhere}
+  .card-top,.card-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card-top>*,.card-row>*{min-width:0}
+  .card-top{font-size:15px;font-weight:700}
+  .card-row{margin-top:5px}
+  .card .sub{color:var(--muted);font-size:12px;margin-top:5px}
+  .card summary{color:#8fb0ff;font-size:12px;padding:8px 0 2px;cursor:pointer}
+  .card dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3px 8px;margin:6px 0 0;font-size:12px}
+  .card dt{color:var(--muted)}
+  .card dd{margin:0}
+  .footer{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+</style>
+/* Final mobile hardening: pagination never becomes a side column. */
+@media (max-width:600px){
+  .results-bar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:6px;
+    padding:6px 8px;
+  }
+  .results-info{font-size:11px;line-height:1.25;}
+  .pagination{display:flex;align-items:center;gap:3px;}
+  .pagination button{
+    width:34px!important;
+    min-width:34px!important;
+    height:32px!important;
+    padding:0!important;
+    border-radius:7px;
+    font-size:18px!important;
+  }
+  .page-info{min-width:38px;font-size:11px;}
+  .cards{padding:7px 8px;}
+  .card{margin-bottom:7px;padding:9px;}
+}
+
+
+<script src="config.js"></script>
+</head>
+
+<body>
+
+<header>
+
+  <div class="top">
+
+    <div>
+      <div class="brand">⚔️ LW Scanner</div>
+
+      <div class="small">
+        Shared scanner snapshot — browser-side filtering, sorting and countdowns
+      </div>
+    </div>
+
+    <select
+      id="serverSelect"
+      class="select"
+      aria-label="Server">
+    </select>
+
+  </div>
+
+  <div class="meta">
+
+    <span id="serverPill" class="pill">
+      Server —
+    </span>
+
+    <span id="sourcePill" class="pill">
+      Source —
+    </span>
+
+    <span id="expiryPill" class="pill">
+      Expires —
+    </span>
+
+    <span id="tzPill" class="pill">
+      Local TZ —
+    </span>
+
+  </div>
+
+</header>
+
+<div id="tabs" class="tabs"></div>
+
+<div id="controls" class="controls"></div>
+
+<!-- =======================================================
+     COMPACT MOBILE-SAFE RESULTS BAR
+     ======================================================= -->
+
+<div class="results-bar">
+
+  <div
+    id="status"
+    class="results-info">
+    Loading…
+  </div>
+
+  <div class="pagination">
+
+    <button
+      id="prevBtn"
+      type="button"
+      aria-label="Previous page">
+      <span class="wide">← Prev</span><span class="narrow">‹</span>
+    </button>
+
+    <span
+      id="pageInfo"
+      class="page-info">
+      1 / 1
+    </span>
+
+    <button
+      id="nextBtn"
+      type="button"
+      aria-label="Next page">
+      <span class="wide">Next →</span><span class="narrow">›</span>
+    </button>
+
+  </div>
+
+</div>
+
+<div
+  class="wrap"
+  id="wrap">
+
+  <div id="cards" class="cards"></div>
+
+  <table>
+
+    <thead id="thead"></thead>
+
+    <tbody id="tbody"></tbody>
+
+  </table>
+
+</div>
+
+<div class="footer">
+
+  <span id="rowsInfo">
+    0 rows
+  </span>
+
+</div>
+
+<script>
+
+/* =========================================================
+   CONFIG
+   ========================================================= */
+
+const API_BASE =
+  (window.LW_API_BASE || '/api/data').replace(/\/$/, '');
+
+const TAB_ORDER = [
+  'tasks',
+  'players',
+  'resources',
+  'trucks',
+  'squads'
+];
+
+const LABELS = {
+  tasks:'Tasks',
+  players:'Players',
+  resources:'Resources',
+  trucks:'Trucks',
+  squads:'Squads'
+};
+
+const CFG = {
+
+  tasks:{
+    filters:[
+      [
+        'Category',
+        '__task_category',
+        [
+          '',
+          'Ready to Plunder',
+          'Active',
+          'Completed with Plunder',
+          'Exhausted'
+        ]
+      ],
+      ['Star','task_star'],
+      ['Rarity','task_rarity'],
+      ['Color','task_color'],
+      [
+        'Plunderable',
+        'plunderable',
+        [
+          '',
+          'True',
+          'False'
+        ]
+      ],
+      [
+        'Shiny',
+        'special_shiny',
+        [
+          '',
+          'True',
+          'False'
+        ]
+      ],
+      ['Alliance','owner_alliance'],
+      ['Plunders Left','plunders_left']
+    ],
+
+    sorts:[
+      ['Stars','task_star','num'],
+      ['Plunders Left','plunders_left','num'],
+      ['Expiry','task_end_utc','date'],
+      ['Last Seen','last_seen_utc','date'],
+      ['Owner','owner_name','text'],
+      ['Alliance','owner_alliance','text'],
+      ['X','x','num'],
+      ['Y','y','num']
+    ]
+  },
+
+  players:{
+    filters:[
+      ['Alliance','display_alliance'],
+      ['Activity','activity_tier'],
+      [
+        'Recently Active',
+        'recently_active',
+        [
+          '',
+          'True',
+          'False'
+        ]
+      ]
+    ],
+
+    sorts:[
+      ['Power','power_value','num'],
+      ['Troops','troops_value','num'],
+      ['HQ Level','hq_level','num'],
+      ['Shield Time Remaining','shield_until','date'],
+      ['Last Seen','last_seen_utc','date'],
+      ['Name','display_name','text'],
+      ['X','x','num'],
+      ['Y','y','num']
+    ]
+  },
+
+  resources:{
+    filters:[
+      ['Resource Level','resource_level'],
+      ['Family','resource_family'],
+      [
+        'Occupied',
+        'occupied',
+        [
+          '',
+          'True',
+          'False'
+        ]
+      ],
+      ['Gathering','gathering_status'],
+      ['Alliance','occupier_alliance']
+    ],
+
+    sorts:[
+      ['Resource Level','resource_level','num'],
+      ['Squad Power','squad_power','num'],
+      ['Last Seen','last_seen_utc','date'],
+      ['X','x','num'],
+      ['Y','y','num'],
+      ['Owner','owner_name','text']
+    ]
+  },
+
+  trucks:{
+    filters:[
+      ['Alliance','truck_alliance'],
+      ['Country','country'],
+      ['HQ','truck_hq'],
+      ['Squad Type','squad_type'],
+      ['Status','truck_status'],
+      [
+        'Plunderable',
+        'plunderable_at_capture_end',
+        [
+          '',
+          'True',
+          'False'
+        ]
+      ],
+      ['Tier','truck_tier']
+    ],
+
+    sorts:[
+      ['Squad Power','squad_power','num'],
+      ['Arrival','arrival_seconds','num'],
+      ['Plunders Left','truck_plunders_left','num'],
+      ['Last Updated','live_updated_at','date'],
+      ['Owner','owner_name','text']
+    ]
+  },
+
+  squads:{
+    filters:[
+      ['Alliance','alliance'],
+      ['Squad Type','squad_type'],
+      ['Source','source'],
+      ['Slot','slot_label']
+    ],
+
+    sorts:[
+      ['Power','power','num'],
+      ['Last Seen','last_seen','date'],
+      ['Player','player_name','text'],
+      ['Alliance','alliance','text'],
+      ['Squad Type','squad_type','text']
+    ]
+  }
+
+};
+
+const preferred = {
+
+  tasks:[
+    'task_star',
+    'task_label',
+    'x',
+    'y',
+    'plunders_left',
+    'plunderable',
+    'task_status',
+    'task_end_utc',
+    'task_map_expiry_utc',
+    'owner_name',
+    'owner_alliance',
+    'special_shiny'
+  ],
+
+  players:[
+    'display_name',
+    'display_alliance',
+    'hq_level',
+    'power_value',
+    'troops_value',
+    'x',
+    'y',
+    'shield_until',
+    'activity_tier',
+    'last_seen_utc'
+  ],
+
+  resources:[
+    'resource_level',
+    'resource_family',
+    'x',
+    'y',
+    'occupied',
+    'owner_name',
+    'occupier_alliance',
+    'squad_power',
+    'gathering_status',
+    'last_seen_utc'
+  ],
+
+  trucks:[
+    'truck_name',
+    'truck_alliance',
+    'truck_hq',
+    'squad_power',
+    'squad_type',
+    'live_x',
+    'live_y',
+    'truck_status',
+    'truck_plunders_left',
+    'arrival_seconds',
+    'live_updated_at'
+  ],
+
+  squads:[
+    'player_name',
+    'alliance',
+    'squad_type',
+    'power',
+    'source',
+    'slot_label',
+    'last_seen'
+  ]
+
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+
+let indexData = null;
+
+let currentServer = '';
+
+let tab = 'tasks';
+
+let rows = [];
+
+let cache = new Map();
+
+let sortKey = '';
+
+let sortDir = 'asc';
+
+let page = 1;
+
+const mobileQuery =
+  window.matchMedia('(max-width:768px), (max-width:950px) and (max-height:500px)');
+
+let pageSize = mobileQuery.matches ? 15 : 100;
+
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
+const el = id =>
+  document.getElementById(id);
+
+const esc = s =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c])
+  );
+
+function safeBase(){
+  return Boolean(API_BASE);
+}
+
+function url(p){
+  const clean = String(p || '').replace(/^\/+/, '');
+  return `${API_BASE}?path=${encodeURIComponent(clean)}`;
+}
+
+async function getJson(u,cacheKey){
+
+  if(cache.has(cacheKey)){
+    return cache.get(cacheKey);
+  }
+
+  const r =
+    await fetch(
+      u,
+      {
+        cache:'no-store'
+      }
+    );
+
+  if(!r.ok){
+    throw new Error(
+      `${r.status} ${u}`
+    );
+  }
+
+  const j =
+    await r.json();
+
+  cache.set(cacheKey,j);
+
+  return j;
+}
+
+function localTz(){
+
+  return (
+    Intl.DateTimeFormat()
+      .resolvedOptions()
+      .timeZone || 'Local'
+  );
+}
+
+function fmtTime(v){
+
+  const d = new Date(v);
+
+  return Number.isNaN(d.getTime())
+    ? String(v || '')
+    : d.toLocaleString(
+        undefined,
+        {
+          dateStyle:'medium',
+          timeStyle:'medium'
+        }
+      );
+}
+
+function fmtUtc(v){
+
+  return v
+    ? new Date(v).toLocaleString(
+        undefined,
+        {
+          dateStyle:'medium',
+          timeStyle:'medium',
+          timeZone:'UTC'
+        }
+      ) + ' UTC'
+    : '—';
+}
+
+function formatPower(v){
+
+  const raw =
+    String(v ?? '').trim();
+
+  if(!raw){
+    return '';
+  }
+
+  const n =
+    Number(
+      raw.replace(/,/g,'')
+    );
+
+  if(!Number.isFinite(n)){
+    return raw;
+  }
+
+  if(n === 0){
+    return '0';
+  }
+
+  return (
+    n / 1e6
+  )
+    .toFixed(2)
+    .replace(/\.00$/,'')
+    .replace(/(\.\d)0$/,'$1')
+    + 'M';
+}
+
+function dateValue(v){
+
+  const t =
+    Date.parse(v || '');
+
+  return Number.isFinite(t)
+    ? t
+    : 0;
+}
+
+
+/* =========================================================
+   COUNTDOWN
+   ========================================================= */
+
+function countdownHtml(v){
+
+  const t =
+    dateValue(v);
+
+  if(!t){
+    return esc(v);
+  }
+
+  let s =
+    Math.floor(
+      (t - Date.now()) / 1000
+    );
+
+  if(s <= 0){
+
+    return `
+      <span
+        class="count red"
+        data-end="${t}">
+        EXPIRED
+      </span>
+    `;
+  }
+
+  const h =
+    Math.floor(s / 3600);
+
+  s %= 3600;
+
+  const m =
+    Math.floor(s / 60);
+
+  s %= 60;
+
+  const c =
+    h === 0 && m < 5
+      ? 'red'
+      : h === 0 && m < 10
+        ? 'orange'
+        : 'green';
+
+  return `
+    <span
+      class="count ${c}"
+      data-end="${t}">
+      ${String(h).padStart(2,'0')}:
+      ${String(m).padStart(2,'0')}:
+      ${String(s).padStart(2,'0')}
+    </span>
+  `;
+}
+
+function countdownTick(){
+
+  document
+    .querySelectorAll('[data-end]')
+    .forEach(n => {
+
+      let s =
+        Math.floor(
+          (
+            Number(n.dataset.end)
+            - Date.now()
+          ) / 1000
+        );
+
+      if(s <= 0){
+
+        n.textContent =
+          'EXPIRED';
+
+        n.className =
+          'count red';
+
+        return;
+      }
+
+      const h =
+        Math.floor(s / 3600);
+
+      s %= 3600;
+
+      const m =
+        Math.floor(s / 60);
+
+      s %= 60;
+
+      n.textContent =
+        `${String(h).padStart(2,'0')}:` +
+        `${String(m).padStart(2,'0')}:` +
+        `${String(s).padStart(2,'0')}`;
+    });
+}
+
+
+/* =========================================================
+   DATA
+   ========================================================= */
+
+function unique(rows,k){
+
+  return [
+    ...new Set(
+      rows
+        .map(
+          r =>
+            String(
+              r[k] ?? ''
+            ).trim()
+        )
+        .filter(Boolean)
+    )
+  ].sort(
+    (a,b) =>
+      a.localeCompare(
+        b,
+        undefined,
+        {
+          numeric:true,
+          sensitivity:'base'
+        }
+      )
+  );
+}
+
+function taskCategory(r){
+
+  const st =
+    String(
+      r.task_status_at_last_seen ?? ''
+    ).toLowerCase();
+
+  const ts =
+    String(
+      r.task_status ?? ''
+    ).toLowerCase();
+
+  const left =
+    Number(r.plunders_left) || 0;
+
+  const completed =
+    st === 'completed_on_map' ||
+    String(
+      r.remaining_text ?? ''
+    ).toLowerCase() === 'complete' ||
+    ts === 'ready to plunder' ||
+    ts === 'exhausted';
+
+  const active =
+    !completed ||
+    ts === 'active';
+
+  if(
+    active ||
+    (left >= 1 && completed)
+  ){
+    return 'Ready to Plunder';
+  }
+
+  return completed
+    ? 'Exhausted'
+    : ts || 'Unknown';
+}
+
+function taskCatMatch(r,v){
+
+  if(!v){
+    return true;
+  }
+
+  const c =
+    taskCategory(r);
+
+  if(
+    v === 'Ready to Plunder'
+  ){
+    return c === 'Ready to Plunder';
+  }
+
+  if(v === 'Active'){
+
+    const st =
+      String(
+        r.task_status_at_last_seen ?? ''
+      ).toLowerCase();
+
+    const ts =
+      String(
+        r.task_status ?? ''
+      ).toLowerCase();
+
+    const completed =
+      st === 'completed_on_map' ||
+      String(
+        r.remaining_text ?? ''
+      ).toLowerCase() === 'complete' ||
+      ts === 'ready to plunder' ||
+      ts === 'exhausted';
+
+    return (
+      !completed ||
+      ts === 'active'
+    );
+  }
+
+  if(
+    v === 'Completed with Plunder'
+  ){
+
+    return (
+      c === 'Ready to Plunder' &&
+      Number(r.plunders_left || 0) > 0 &&
+      String(
+        r.task_status ?? ''
+      ).toLowerCase() !== 'active'
+    );
+  }
+
+  if(v === 'Exhausted'){
+    return c === 'Exhausted';
+  }
+
+  return true;
+}
+
+
+/* =========================================================
+   TABS
+   ========================================================= */
+
+function setupTabs(){
+
+  const server =
+    indexData?.servers.find(
+      s =>
+        String(s.server) ===
+        String(currentServer)
+    );
+
+  const available =
+    server?.tabs || [];
+
+  el('tabs').innerHTML =
+    TAB_ORDER
+      .filter(
+        t => available.includes(t)
+      )
+      .map(
+        t => `
+          <button
+            class="tab ${tab === t ? 'active' : ''}"
+            onclick="switchTab('${t}')">
+            ${LABELS[t]}
+          </button>
+        `
+      )
+      .join('');
+}
+
+function switchTab(t){
+
+  tab = t;
+
+  sortKey = '';
+
+  sortDir = 'asc';
+
+  page = 1;
+
+  loadTab();
+}
+
+
+/* =========================================================
+   SERVER
+   ========================================================= */
+
+function setupServerSelect(){
+
+  const active =
+    indexData.servers.filter(
+      s =>
+        Date.parse(
+          s.expires_utc
+        ) > Date.now()
+    );
+
+  el('serverSelect').innerHTML =
+    active
+      .map(
+        s => `
+          <option value="${esc(s.server)}">
+            Server ${esc(s.server)}
+            — ${fmtTime(s.uploaded_utc)}
+          </option>
+        `
+      )
+      .join('');
+
+  if(!active.length){
+
+    el('status').textContent =
+      'No active scans.';
+
+    return;
+  }
+
+  if(
+    !active.some(
+      s =>
+        String(s.server) ===
+        String(currentServer)
+    )
+  ){
+
+    currentServer =
+      String(active[0].server);
+  }
+
+  el('serverSelect').value =
+    currentServer;
+
+  el('serverSelect').onchange =
+    () => {
+
+      currentServer =
+        el('serverSelect').value;
+
+      tab = 'tasks';
+
+      sortKey = '';
+
+      page = 1;
+
+      loadTab();
+    };
+}
+
+function renderHeader(){
+
+  const s =
+    indexData.servers.find(
+      x =>
+        String(x.server) ===
+        String(currentServer)
+    );
+
+  el('serverPill').textContent =
+    `Server ${s?.server || '—'}`;
+
+  el('sourcePill').textContent =
+    `Source UTC ${fmtUtc(
+      s?.latest_source_utc
+    )}`;
+
+  el('expiryPill').textContent =
+    `Expires ${fmtTime(
+      s?.expires_utc
+    )}`;
+
+  el('tzPill').textContent =
+    `Local TZ ${localTz()}`;
+}
+
+
+/* =========================================================
+   CONTROLS
+   ========================================================= */
+
+function renderControls(){
+
+  const c =
+    CFG[tab];
+
+  let h =
+    '<input id="search" type="text" placeholder="Search data…">';
+
+  h += `
+    <button type="button" class="m-only" data-panel="filters" aria-expanded="false">Filters ▾</button>
+    <button type="button" class="m-only" data-panel="sort" aria-expanded="false">Sort ▾</button>
+    <div class="group filters">
+  `;
+
+  for(
+    const f of c.filters
+  ){
+
+    const vals =
+      f[2] || unique(rows,f[1]);
+
+    h += `
+      <select
+        data-f="${esc(f[1])}"
+        class="select">
+
+        <option value="">
+          ${esc(f[0])}: All
+        </option>
+
+        ${
+          vals
+            .map(
+              v => `
+                <option value="${esc(v)}">
+                  ${esc(v)}
+                </option>
+              `
+            )
+            .join('')
+        }
+
+      </select>
+    `;
+  }
+
+  if(tab === 'players'){
+
+    h += `
+      <input
+        id="hqMin"
+        type="number"
+        min="0"
+        max="99"
+        placeholder="Min HQ">
+
+      <input
+        id="hqMax"
+        type="number"
+        min="0"
+        max="99"
+        placeholder="Max HQ">
+    `;
+  }
+
+  h += `
+    </div>
+    <div class="group sort">
+    <select
+      id="sort"
+      class="select">
+
+      <option value="">
+        Sort By: Default
+      </option>
+
+      ${
+        c.sorts
+          .map(
+            s => `
+              <option value="${s[1]}">
+                ${s[0]}
+              </option>
+            `
+          )
+          .join('')
+      }
+
+    </select>
+
+    <select
+      id="direction"
+      class="select">
+
+      <option value="asc">
+        Ascending ↑
+      </option>
+
+      <option value="desc">
+        Descending ↓
+      </option>
+
+    </select>
+
+    <select
+      id="pageSize"
+      class="select">
+    </select>
+    </div>
+
+    <button
+      class="reset"
+      onclick="resetView()">
+      Reset
+    </button>
+  `;
+
+  el('controls').innerHTML = h;
+
+  fillPageSizes();
+
+  el('controls')
+    .querySelectorAll('[data-panel]')
+    .forEach(b => b.onclick = () => togglePanel(b.dataset.panel));
+
+  syncPanelButtons();
+
+  el('direction').value =
+    sortDir;
+
+  el('sort').value =
+    sortKey;
+
+  el('search').oninput =
+    () => {
+
+      page = 1;
+
+      renderTable();
+    };
+
+  el('controls')
+    .querySelectorAll(
+      'select[data-f]'
+    )
+    .forEach(
+      x =>
+        x.onchange =
+          () => {
+
+            page = 1;
+
+            renderTable();
+          }
+    );
+
+  if(tab === 'players'){
+
+    for(
+      const id of [
+        'hqMin',
+        'hqMax'
+      ]
+    ){
+
+      el(id).oninput =
+        () => {
+
+          page = 1;
+
+          renderTable();
+        };
+    }
+  }
+
+  el('sort').onchange =
+    () => {
+
+      sortKey =
+        el('sort').value;
+
+      sortDir =
+        el('direction').value;
+
+      page = 1;
+
+      renderTable();
+    };
+
+  el('direction').onchange =
+    () => {
+
+      sortDir =
+        el('direction').value;
+
+      page = 1;
+
+      renderTable();
+    };
+
+  el('pageSize').onchange =
+    () => {
+
+      pageSize =
+        el('pageSize').value === 'all'
+          ? 'all'
+          : Number(
+              el('pageSize').value
+            );
+
+      page = 1;
+
+      renderTable();
+    };
+}
+
+function fillPageSizes(){
+
+  const sizes =
+    mobileQuery.matches
+      ? [10,15,20,50,100]
+      : [50,100,250,500,1000,'all'];
+
+  el('pageSize').innerHTML =
+    sizes
+      .map(n => `<option value="${n}">${n === 'all' ? 'All' : n.toLocaleString('en-US')} rows</option>`)
+      .join('');
+
+  el('pageSize').value = pageSize;
+}
+
+function togglePanel(name){
+
+  const c = el('controls');
+  const open = !c.classList.contains(`show-${name}`);
+
+  c.classList.remove('show-filters','show-sort');
+  c.classList.toggle(`show-${name}`,open);
+
+  syncPanelButtons();
+}
+
+function syncPanelButtons(){
+
+  const c = el('controls');
+
+  const active =
+    [...c.querySelectorAll('.filters select, .filters input')]
+      .filter(x => x.value !== '').length;
+
+  c.querySelectorAll('[data-panel]').forEach(b => {
+
+    const name = b.dataset.panel;
+    const open = c.classList.contains(`show-${name}`);
+
+    b.setAttribute('aria-expanded',open);
+
+    b.textContent =
+      (name === 'filters'
+        ? `Filters${active ? ` (${active})` : ''}`
+        : 'Sort') + (open ? ' ▴' : ' ▾');
+  });
+}
+
+mobileQuery.addEventListener('change', () => {
+
+  pageSize = mobileQuery.matches ? 15 : 100;
+  page = 1;
+
+  if(el('pageSize')){
+    fillPageSizes();
+    renderTable();
+  }
+});
+
+function resetView(){
+
+  sortKey = '';
+
+  sortDir = 'asc';
+
+  page = 1;
+
+  renderControls();
+
+  renderTable();
+}
+
+
+/* =========================================================
+   FILTERING
+   ========================================================= */
+
+function filterRows(){
+
+  let x =
+    rows.slice();
+
+  const q =
+    (
+      el('search')?.value ||
+      ''
+    )
+      .toLowerCase()
+      .trim();
+
+  if(q){
+
+    x =
+      x.filter(
+        r =>
+          Object.values(r)
+            .join(' ')
+            .toLowerCase()
+            .includes(q)
+      );
+  }
+
+  el('controls')
+    .querySelectorAll(
+      'select[data-f]'
+    )
+    .forEach(
+      s => {
+
+        if(!s.value){
+          return;
+        }
+
+        if(
+          s.dataset.f ===
+          '__task_category'
+        ){
+
+          x =
+            x.filter(
+              r =>
+                taskCatMatch(
+                  r,
+                  s.value
+                )
+            );
+
+        }else{
+
+          x =
+            x.filter(
+              r =>
+                String(
+                  r[s.dataset.f] ?? ''
+                ) === s.value
+            );
+        }
+      }
+    );
+
+  if(tab === 'players'){
+
+    const mi =
+      el('hqMin')?.value;
+
+    const ma =
+      el('hqMax')?.value;
+
+    if(mi !== ''){
+
+      x =
+        x.filter(
+          r =>
+            (
+              Number(r.hq_level) || 0
+            ) >= Number(mi)
+        );
+    }
+
+    if(ma !== ''){
+
+      x =
+        x.filter(
+          r =>
+            (
+              Number(r.hq_level) || 0
+            ) <= Number(ma)
+        );
+    }
+  }
+
+  return x;
+}
+
+
+/* =========================================================
+   SORTING
+   ========================================================= */
+
+function sortRows(x){
+
+  if(!sortKey){
+    return x;
+  }
+
+  const type =
+    (
+      CFG[tab]
+        .sorts
+        .find(
+          s => s[1] === sortKey
+        ) || []
+    )[2] || 'text';
+
+  return x.sort(
+    (a,b) => {
+
+      let av =
+        a[sortKey] ?? '';
+
+      let bv =
+        b[sortKey] ?? '';
+
+      if(type === 'num'){
+
+        av =
+          Number(av) || 0;
+
+        bv =
+          Number(bv) || 0;
+
+      }else if(type === 'date'){
+
+        av =
+          dateValue(av);
+
+        bv =
+          dateValue(bv);
+
+      }else{
+
+        av =
+          String(av).toLowerCase();
+
+        bv =
+          String(bv).toLowerCase();
+      }
+
+      if(av < bv){
+
+        return sortDir === 'asc'
+          ? -1
+          : 1;
+      }
+
+      if(av > bv){
+
+        return sortDir === 'asc'
+          ? 1
+          : -1;
+      }
+
+      return 0;
+    }
+  );
+}
+
+function headerSort(k){
+
+  if(
+    !CFG[tab]
+      .sorts
+      .some(
+        s => s[1] === k
+      )
+  ){
+    return;
+  }
+
+  if(sortKey === k){
+
+    sortDir =
+      sortDir === 'asc'
+        ? 'desc'
+        : 'asc';
+
+  }else{
+
+    sortKey = k;
+
+    sortDir = 'asc';
+  }
+
+  el('sort').value = sortKey;
+
+  el('direction').value = sortDir;
+
+  renderTable();
+}
+
+
+/* =========================================================
+   MOBILE CARDS
+   ========================================================= */
+
+const has = v => v !== undefined && v !== null && v !== '';
+
+const timeLeft = v => dateValue(v) ? countdownHtml(v) : '—';
+
+const when = v => has(v) ? esc(fmtTime(v)) : '—';
+
+const coords = (x,y) => `📍 ${has(x) ? esc(x) : '?'}, ${has(y) ? esc(y) : '?'}`;
+
+const line = (a,b='') => `<div class="card-row"><span>${a}</span><span>${b}</span></div>`;
+
+const sub = (...parts) => `<div class="sub">${parts.filter(Boolean).join(' · ')}</div>`;
+
+function cardBody(r){
+
+  const power = v => has(v) ? esc(formatPower(v)) : '—';
+  const name = v => esc(v || 'Unknown');
+
+  if(tab === 'tasks'){
+
+    const running = dateValue(r.task_end_utc) > Date.now();
+    const total = (Number(r.plunders_used) || 0) + (Number(r.plunders_left) || 0);
+
+    return `<div class="card-top"><span><span class="star">${'★'.repeat(Number(r.task_star) || 0)}</span> ${name(r.task_label)}</span></div>`
+      + line(
+          running ? `⏱ ${timeLeft(r.task_end_utc)}` : `Complete · map expiry ${timeLeft(r.task_map_expiry_utc)}`,
+          `💰 ${esc(r.plunders_left ?? '?')}${has(r.plunders_used) ? '/' + total : ''} left`)
+      + line(coords(r.x,r.y), esc(r.owner_alliance || ''))
+      + sub(esc(r.owner_name || ''), esc(taskCategory(r)), String(r.special_shiny).toLowerCase() === 'true' ? '✨ Shiny' : '');
+  }
+
+  if(tab === 'players'){
+
+    return `<div class="card-top"><span>${name(r.display_name)}</span><span>${power(r.power_value)}</span></div>`
+      + line(`HQ ${esc(r.hq_level || '?')} · ${esc(r.display_alliance || '—')}`, coords(r.x,r.y))
+      + sub(
+          `Troops ${power(r.troops_value)}`,
+          has(r.shield_until) ? `🛡 ${timeLeft(r.shield_until)}` : '',
+          esc(r.activity_tier || ''),
+          `Seen ${when(r.last_seen_utc)}`);
+  }
+
+  if(tab === 'resources'){
+
+    return `<div class="card-top"><span>Lv ${esc(r.resource_level)} ${esc(r.resource_family)}</span><span>${esc(r.gathering_status || '')}</span></div>`
+      + line(coords(r.x,r.y), has(r.squad_power) ? `Power ${power(r.squad_power)}` : '')
+      + sub(esc(r.owner_name || ''), esc(r.occupier_alliance || ''), `Seen ${when(r.last_seen_utc)}`);
+  }
+
+  if(tab === 'trucks'){
+
+    return `<div class="card-top"><span>${name(r.truck_name)}</span><span>${power(r.squad_power)}</span></div>`
+      + line(
+          has(r.arrive_utc) ? `⏱ ${timeLeft(r.arrive_utc)}` : `Arrival ${esc(r.arrival_seconds ?? '—')} s`,
+          `💰 ${esc(r.truck_plunders_left ?? '?')} left`)
+      + line(coords(r.live_x,r.live_y), esc(r.truck_alliance || ''))
+      + sub(esc(r.truck_status || ''), esc(r.squad_type || ''), has(r.truck_hq) ? `HQ ${esc(r.truck_hq)}` : '');
+  }
+
+  return `<div class="card-top"><span>${name(r.player_name)}</span><span>${power(r.power)}</span></div>`
+    + line(esc(r.squad_type || ''), esc(r.alliance || ''))
+    + sub(esc(r.source || ''), esc(r.slot_label || ''), `Seen ${when(r.last_seen)}`);
+}
+
+/* Every non-empty field stays available under "Details". */
+function cardHtml(r){
+
+  const details =
+    Object.entries(r)
+      .filter(([,v]) => has(v))
+      .map(([k,v]) => `<dt>${esc(headerValue(k))}</dt><dd>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</dd>`)
+      .join('');
+
+  return `<article class="card">${cardBody(r)}<details><summary>Details</summary><dl>${details}</dl></details></article>`;
+}
+
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+function headerValue(key){
+
+  return key
+    .replaceAll('_',' ')
+    .replace(
+      /\b\w/g,
+      m => m.toUpperCase()
+    );
+}
+
+function renderTable(){
+
+  const filtered =
+    filterRows();
+
+  const f =
+    sortRows(filtered);
+
+  const cols =
+    preferred[tab].filter(
+      k =>
+        f.some(
+          r =>
+            Object.prototype
+              .hasOwnProperty
+              .call(r,k)
+        )
+        ||
+        rows.some(
+          r =>
+            Object.prototype
+              .hasOwnProperty
+              .call(r,k)
+        )
+    );
+
+  const size =
+    pageSize === 'all'
+      ? Math.max(f.length,1)
+      : pageSize;
+
+  const pages =
+    Math.max(
+      1,
+      Math.ceil(
+        f.length / size
+      )
+    );
+
+  if(page > pages){
+    page = pages;
+  }
+
+  const start =
+    (page - 1) * size;
+
+  const shown =
+    pageSize === 'all'
+      ? f
+      : f.slice(
+          start,
+          start + size
+        );
+
+  /* ---------- HEADER ---------- */
+
+  const mobile = mobileQuery.matches;
+
+  el('cards').innerHTML =
+    mobile
+      ? shown.map(cardHtml).join('') || '<div class="empty">No matching data</div>'
+      : '';
+
+  el('thead').innerHTML = `
+    <tr>
+      ${
+        cols
+          .map(
+            k => `
+              <th
+                onclick="headerSort('${k}')">
+
+                ${esc(
+                  headerValue(k)
+                )}
+
+                ${
+                  sortKey === k
+                    ? (
+                        sortDir === 'asc'
+                          ? '↑'
+                          : '↓'
+                      )
+                    : '↕'
+                }
+
+              </th>
+            `
+          )
+          .join('')
+      }
+    </tr>
+  `;
+
+  /* ---------- BODY ---------- */
+
+  el('tbody').innerHTML =
+    (mobile ? [] : shown)
+      .map(
+        r => `
+          <tr>
+            ${
+              cols
+                .map(
+                  k => {
+
+                    let v =
+                      r[k] ?? '';
+
+                    if(
+                      [
+                        'task_end_utc',
+                        'task_map_expiry_utc',
+                        'shield_until',
+                        'last_seen_utc',
+                        'last_seen',
+                        'live_updated_at',
+                        'arrive_utc'
+                      ].includes(k)
+                      &&
+                      v
+                    ){
+
+                      return `
+                        <td>
+                          ${countdownHtml(v)}
+                        </td>
+                      `;
+                    }
+
+                    if(k === 'task_status'){
+
+                      return `
+                        <td>
+                          ${esc(
+                            taskCategory(r)
+                          )}
+                        </td>
+                      `;
+                    }
+
+                    if(k === 'task_star'){
+
+                      return `
+                        <td class="star">
+                          ${
+                            '★'.repeat(
+                              Number(v) || 0
+                            )
+                          }
+                        </td>
+                      `;
+                    }
+
+                    if(
+                      [
+                        'power_value',
+                        'power',
+                        'squad_power',
+                        'troops_value'
+                      ].includes(k)
+                    ){
+
+                      return `
+                        <td class="power">
+                          ${esc(
+                            formatPower(v)
+                          )}
+                        </td>
+                      `;
+                    }
+
+                    return `
+                      <td>
+                        ${esc(v)}
+                      </td>
+                    `;
+                  }
+                )
+                .join('')
+            }
+          </tr>
+        `
+      )
+      .join('')
+      ||
+      `
+        <tr>
+          <td
+            class="empty"
+            colspan="${Math.max(cols.length,1)}">
+
+            No matching data
+
+          </td>
+        </tr>
+      `;
+
+  /* ---------- INFO ---------- */
+
+  el('rowsInfo').textContent =
+    `${f.length.toLocaleString()} matching / ` +
+    `${rows.length.toLocaleString()} total`;
+
+  el('pageInfo').textContent =
+    pageSize === 'all'
+      ? 'All'
+      : `${page} / ${pages}`;
+
+  el('prevBtn').disabled =
+    page <= 1 ||
+    pageSize === 'all';
+
+  el('nextBtn').disabled =
+    page >= pages ||
+    pageSize === 'all';
+
+  el('status').textContent =
+    mobile
+      ? `${f.length.toLocaleString()} ${LABELS[tab].toLowerCase()} · ` +
+        `${f.length ? start + 1 : 0}–${start + shown.length}`
+      : `${LABELS[tab]} · ${fmtTime(new Date())} ${localTz()}`;
+
+  syncPanelButtons();
+
+  /* Always return horizontal scroll to the left
+     after changing page/filter. */
+
+  el('wrap').scrollLeft = 0;
+
+  el('wrap').scrollTop = 0;
+}
+
+
+/* =========================================================
+   PAGINATION
+   ========================================================= */
+
+el('prevBtn').onclick =
+  () => {
+
+    if(page > 1){
+
+      page--;
+
+      renderTable();
+
+      showTop();
+    }
+  };
+
+el('nextBtn').onclick =
+  () => {
+
+    const filtered =
+      filterRows();
+
+    const size =
+      pageSize === 'all'
+        ? Math.max(
+            filtered.length,
+            1
+          )
+        : pageSize;
+
+    const pages =
+      Math.max(
+        1,
+        Math.ceil(
+          filtered.length / size
+        )
+      );
+
+    if(page < pages){
+
+      page++;
+
+      renderTable();
+
+      showTop();
+    }
+  };
+
+
+function showTop(){
+
+  if(mobileQuery.matches){
+    el('wrap').previousElementSibling.scrollIntoView();
+    window.scrollBy(0,-el('tabs').offsetHeight);
+  }
+}
+
+/* =========================================================
+   LOAD TAB
+   ========================================================= */
+
+async function loadTab(){
+
+  if(!safeBase()){
+    return;
+  }
+
+  const s =
+    indexData.servers.find(
+      x =>
+        String(x.server) ===
+        String(currentServer)
+    );
+
+  if(!s){
+    return;
+  }
+
+  renderHeader();
+
+  setupTabs();
+
+  const key =
+    `${currentServer}:` +
+    `${s.uploaded_utc}:` +
+    `${tab}`;
+
+  const cached =
+    cache.get(key);
+
+  if(cached){
+
+    rows = cached;
+
+    renderControls();
+
+    renderTable();
+
+    return;
+  }
+
+  el('status').textContent =
+    `Loading ${LABELS[tab]}…`;
+
+  try{
+
+    rows =
+      await getJson(
+        url(
+          `servers/` +
+          `${encodeURIComponent(
+            currentServer
+          )}/` +
+          `${tab}.json`
+        ),
+        key
+      );
+
+    cache.set(
+      key,
+      rows
+    );
+
+    renderControls();
+
+    renderTable();
+
+  }catch(e){
+
+    rows = [];
+
+    renderControls();
+
+    el('tbody').innerHTML = `
+      <tr>
+        <td
+          class="empty"
+          colspan="20">
+
+          ${esc(e.message)}
+
+        </td>
+      </tr>
+    `;
+
+    el('cards').innerHTML =
+      `<div class="empty">${esc(e.message)}</div>`;
+
+    el('status').textContent =
+      'Data load failed';
+  }
+}
+
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+
+async function boot(){
+
+  if(!safeBase()){
+    return;
+  }
+
+  try{
+
+    indexData =
+      await getJson(
+        url('servers.json'),
+        'index'
+      );
+
+    setupServerSelect();
+
+    setupTabs();
+
+    renderHeader();
+
+    await loadTab();
+
+  }catch(e){
+
+    el('status').textContent =
+      'Could not load scanner server list: ' +
+      e.message;
+  }
+}
+
+
+/* =========================================================
+   LIVE COUNTDOWN
+   ========================================================= */
+
+setInterval(
+  countdownTick,
+  1000
+);
+
+boot();
+
+</script>
+
+</body>
+</html>
