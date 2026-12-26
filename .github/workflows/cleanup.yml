@@ -1,0 +1,33 @@
+name: LW Scanner 24h Cleanup
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Remove expired and over-limit servers
+        run: node scripts/cleanup.mjs
+
+      - name: Commit cleanup
+        run: |
+          git config user.name "lw-scanner-cleanup"
+          git config user.email "lw-scanner-cleanup@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Clean expired LW scanner snapshots"
+          git push
