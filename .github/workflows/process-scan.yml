@@ -4,15 +4,22 @@ on:
   workflow_dispatch:
     inputs:
       attachment_url:
+        description: Scanner attachment URL
         required: true
         type: string
+
       filename:
+        description: Scanner filename
         required: true
         type: string
+
       channel_id:
+        description: Discord channel ID
         required: true
         type: string
+
       guild_id:
+        description: Discord guild ID
         required: false
         type: string
 
@@ -46,7 +53,7 @@ jobs:
             --filename "$SCAN_FILENAME" \
             --channel-id "$CHANNEL_ID"
 
-         - name: Commit scanner data
+      - name: Commit scanner data
         run: |
           git config user.name "lw-scanner-bot"
           git config user.email "lw-scanner-bot@users.noreply.github.com"
@@ -55,7 +62,7 @@ jobs:
 
           git status --short
 
-          git diff --cached --quiet || \
+          if ! git diff --cached --quiet; then
             git commit -m "Update LW scanner snapshot"
-
-          git push
+            git push
+          fi
