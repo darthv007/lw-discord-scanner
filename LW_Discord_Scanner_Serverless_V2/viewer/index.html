@@ -378,255 +378,51 @@ tr:hover td{
 }
 
 /* =========================================================
-   MOBILE
+   RESPONSIVE: desktop-only and mobile-only helpers
    ========================================================= */
-
-@media(max-width:700px){
-
-  html,
-  body{
-    width:100%;
-    max-width:100%;
-    overflow-x:hidden !important;
-  }
-
-  header{
-    padding:10px;
-  }
-
-  .top{
-    align-items:stretch;
-    flex-direction:column;
-    gap:8px;
-  }
-
-  .brand{
-    font-size:20px;
-  }
-
-  .small{
-    font-size:11px;
-    line-height:1.3;
-  }
-
-  #serverSelect{
-    width:100%;
-    min-width:0;
-    height:42px;
-  }
-
-  /* ---------- META ---------- */
-
-  .meta{
-    gap:5px;
-
-    flex-wrap:nowrap;
-
-    overflow-x:auto;
-    overflow-y:hidden;
-
-    scrollbar-width:none;
-
-    padding-bottom:1px;
-  }
-
-  .meta::-webkit-scrollbar{
-    display:none;
-  }
-
-  .pill{
-    flex:0 0 auto;
-    font-size:11px;
-    padding:6px 8px;
-  }
-
-  /* ---------- TABS ---------- */
-
-  .tabs{
-    position:sticky;
-    top:126px;
-
-    padding:7px;
-
-    gap:5px;
-  }
-
-  .tab{
-    padding:8px 11px;
-    font-size:13px;
-  }
-
-  /* ---------- CONTROLS ---------- */
-
-  .controls{
-    padding:7px;
-
-    display:grid;
-
-    grid-template-columns:1fr 1fr;
-
-    gap:5px;
-  }
-
-  .controls input[type=text]{
-    width:100%;
-    min-width:0;
-    grid-column:1 / -1;
-  }
-
-  .controls input[type=number],
-  .controls .select,
-  .controls select,
-  .controls button{
-    width:100%;
-    min-width:0;
-    max-width:100%;
-    height:38px;
-
-    padding:6px 8px;
-
-    font-size:12px;
-  }
-
-  /* ---------- RESULTS ---------- */
-
-  .results-bar{
-    padding:5px 7px;
-
-    gap:5px;
-  }
-
-  .results-info{
-    font-size:10px;
-  }
-
-  .pagination{
-    gap:3px;
-  }
-
-  .pagination button{
-    min-width:32px;
-    height:31px;
-
-    padding:3px 6px;
-
-    font-size:10px;
-  }
-
-  .page-info{
-    min-width:30px;
-    font-size:10px;
-  }
-
-  /* ---------- TABLE ---------- */
-
-  .wrap{
-    width:100%;
-    max-width:100%;
-
-    overflow-x:auto;
-    overflow-y:auto;
-
-    max-height:calc(100vh - 365px);
-
-    border:0;
-  }
-
-  table{
-    min-width:760px;
-    width:max-content;
-  }
-
-  th{
-    position:sticky;
-    top:0;
-
-    padding:8px;
-
-    font-size:10px;
-  }
-
-  td{
-    padding:8px;
-
-    font-size:12px;
-  }
-
-  /* Keep the table inside its own scroll area.
-     NEVER allow the body itself to scroll sideways. */
-
-  .footer{
-    padding:7px;
-    font-size:10px;
-  }
-}
-
-/* =========================================================
-   VERY SMALL PHONES
-   ========================================================= */
-
-@media(max-width:430px){
-
-  header{
-    padding:8px;
-  }
-
-  .brand{
-    font-size:19px;
-  }
-
-  .tabs{
-    top:124px;
-  }
-
-  .controls{
-    grid-template-columns:1fr;
-  }
-
-  .controls input[type=text]{
-    grid-column:auto;
-  }
-
-  .results-bar{
-    gap:3px;
-  }
-
-  .results-info{
-    font-size:9px;
-  }
-
-  .pagination button{
-    min-width:29px;
-    height:29px;
-
-    padding:2px 5px;
-
-    font-size:9px;
-  }
-
-  .page-info{
-    min-width:26px;
-    font-size:9px;
-  }
-
-  .wrap{
-    max-height:calc(100vh - 390px);
-  }
-}
-
-/* =========================================================
-   LANDSCAPE PHONE
-   ========================================================= */
-
-@media(max-width:900px) and (orientation:landscape){
-
-  .tabs{
-    top:100px;
-  }
-
-  .wrap{
-    max-height:calc(100vh - 250px);
-  }
+.group{display:contents}
+.m-only,.narrow,.cards{display:none}
+
+@media (max-width:768px), (max-width:950px) and (max-height:500px){
+  .m-only{display:block}
+  .narrow{display:inline}
+  .wide,.small,#serverPill{display:none}
+
+  header{position:static;padding:8px 10px}
+  .top{flex-wrap:nowrap}
+  .brand{font-size:17px;white-space:nowrap}
+  #serverSelect{flex:1;min-width:0;max-width:220px;font-size:16px;padding:6px}
+  .meta{gap:2px 12px;margin-top:4px}
+  .pill{padding:0;border:0;background:none;font-size:11px;color:var(--muted);white-space:normal}
+
+  .tabs{top:0;padding:6px 8px;gap:4px}
+  .tab{flex:1 0 auto;min-height:36px;padding:6px 8px;font-size:13px}
+
+  .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px}
+  .controls input,.controls select,.controls button{width:100%;min-width:0!important;height:40px;font-size:16px;padding:6px 8px}
+  .controls #search{grid-column:1/-1}
+  .controls .group,.controls .reset{display:none}
+  .controls.show-filters .filters,.controls.show-sort .sort{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .controls.show-filters .reset,.controls.show-sort .reset{display:block;grid-column:1/-1}
+  .controls button[aria-expanded="true"]{border-color:var(--accent);background:#243968}
+
+  .results-bar{padding:6px 8px}
+  .pagination button{width:40px;height:36px;padding:0;font-size:20px}
+
+  .wrap{max-height:none;overflow:visible}
+  .wrap table{display:none}
+  .cards{display:block;padding:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;overflow-wrap:anywhere}
+  .card-top,.card-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card-top>*,.card-row>*{min-width:0}
+  .card-top{font-size:15px;font-weight:700}
+  .card-row{margin-top:5px}
+  .card .sub{color:var(--muted);font-size:12px;margin-top:5px}
+  .card summary{color:#8fb0ff;font-size:12px;padding:8px 0 2px;cursor:pointer}
+  .card dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3px 8px;margin:6px 0 0;font-size:12px}
+  .card dt{color:var(--muted)}
+  .card dd{margin:0}
+  .footer{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 }
 </style>
 
@@ -697,8 +493,9 @@ tr:hover td{
 
     <button
       id="prevBtn"
-      type="button">
-      ← Prev
+      type="button"
+      aria-label="Previous page">
+      <span class="wide">← Prev</span><span class="narrow">‹</span>
     </button>
 
     <span
@@ -709,8 +506,9 @@ tr:hover td{
 
     <button
       id="nextBtn"
-      type="button">
-      Next →
+      type="button"
+      aria-label="Next page">
+      <span class="wide">Next →</span><span class="narrow">›</span>
     </button>
 
   </div>
@@ -720,6 +518,8 @@ tr:hover td{
 <div
   class="wrap"
   id="wrap">
+
+  <div id="cards" class="cards"></div>
 
   <table>
 
@@ -1006,7 +806,10 @@ let sortDir = 'asc';
 
 let page = 1;
 
-let pageSize = 100;
+const mobileQuery =
+  window.matchMedia('(max-width:768px), (max-width:950px) and (max-height:500px)');
+
+let pageSize = mobileQuery.matches ? 15 : 100;
 
 
 /* =========================================================
@@ -1539,6 +1342,12 @@ function renderControls(){
   let h =
     '<input id="search" type="text" placeholder="Search data…">';
 
+  h += `
+    <button type="button" class="m-only" data-panel="filters" aria-expanded="false">Filters ▾</button>
+    <button type="button" class="m-only" data-panel="sort" aria-expanded="false">Sort ▾</button>
+    <div class="group filters">
+  `;
+
   for(
     const f of c.filters
   ){
@@ -1591,6 +1400,8 @@ function renderControls(){
   }
 
   h += `
+    </div>
+    <div class="group sort">
     <select
       id="sort"
       class="select">
@@ -1630,40 +1441,25 @@ function renderControls(){
     <select
       id="pageSize"
       class="select">
-
-      <option value="50">
-        50 rows
-      </option>
-
-      <option value="100" selected>
-        100 rows
-      </option>
-
-      <option value="250">
-        250 rows
-      </option>
-
-      <option value="500">
-        500 rows
-      </option>
-
-      <option value="1000">
-        1,000 rows
-      </option>
-
-      <option value="all">
-        All rows
-      </option>
-
     </select>
+    </div>
 
     <button
+      class="reset"
       onclick="resetView()">
       Reset
     </button>
   `;
 
   el('controls').innerHTML = h;
+
+  fillPageSizes();
+
+  el('controls')
+    .querySelectorAll('[data-panel]')
+    .forEach(b => b.onclick = () => togglePanel(b.dataset.panel));
+
+  syncPanelButtons();
 
   el('direction').value =
     sortDir;
@@ -1753,6 +1549,65 @@ function renderControls(){
       renderTable();
     };
 }
+
+function fillPageSizes(){
+
+  const sizes =
+    mobileQuery.matches
+      ? [10,15,20,50,100]
+      : [50,100,250,500,1000,'all'];
+
+  el('pageSize').innerHTML =
+    sizes
+      .map(n => `<option value="${n}">${n === 'all' ? 'All' : n.toLocaleString('en-US')} rows</option>`)
+      .join('');
+
+  el('pageSize').value = pageSize;
+}
+
+function togglePanel(name){
+
+  const c = el('controls');
+  const open = !c.classList.contains(`show-${name}`);
+
+  c.classList.remove('show-filters','show-sort');
+  c.classList.toggle(`show-${name}`,open);
+
+  syncPanelButtons();
+}
+
+function syncPanelButtons(){
+
+  const c = el('controls');
+
+  const active =
+    [...c.querySelectorAll('.filters select, .filters input')]
+      .filter(x => x.value !== '').length;
+
+  c.querySelectorAll('[data-panel]').forEach(b => {
+
+    const name = b.dataset.panel;
+    const open = c.classList.contains(`show-${name}`);
+
+    b.setAttribute('aria-expanded',open);
+
+    b.textContent =
+      (name === 'filters'
+        ? `Filters${active ? ` (${active})` : ''}`
+        : 'Sort') + (open ? ' ▴' : ' ▾');
+  });
+}
+
+mobileQuery.addEventListener('change', () => {
+
+  pageSize = mobileQuery.matches ? 15 : 100;
+  page = 1;
+
+  if(el('pageSize')){
+    fillPageSizes();
+    renderTable();
+  }
+});
 
 function resetView(){
 
@@ -1968,9 +1823,91 @@ function headerSort(k){
     sortDir = 'asc';
   }
 
-  renderControls();
+  el('sort').value = sortKey;
+
+  el('direction').value = sortDir;
 
   renderTable();
+}
+
+
+/* =========================================================
+   MOBILE CARDS
+   ========================================================= */
+
+const has = v => v !== undefined && v !== null && v !== '';
+
+const timeLeft = v => dateValue(v) ? countdownHtml(v) : '—';
+
+const when = v => has(v) ? esc(fmtTime(v)) : '—';
+
+const coords = (x,y) => `📍 ${has(x) ? esc(x) : '?'}, ${has(y) ? esc(y) : '?'}`;
+
+const line = (a,b='') => `<div class="card-row"><span>${a}</span><span>${b}</span></div>`;
+
+const sub = (...parts) => `<div class="sub">${parts.filter(Boolean).join(' · ')}</div>`;
+
+function cardBody(r){
+
+  const power = v => has(v) ? esc(formatPower(v)) : '—';
+  const name = v => esc(v || 'Unknown');
+
+  if(tab === 'tasks'){
+
+    const running = dateValue(r.task_end_utc) > Date.now();
+    const total = (Number(r.plunders_used) || 0) + (Number(r.plunders_left) || 0);
+
+    return `<div class="card-top"><span><span class="star">${'★'.repeat(Number(r.task_star) || 0)}</span> ${name(r.task_label)}</span></div>`
+      + line(
+          running ? `⏱ ${timeLeft(r.task_end_utc)}` : `Complete · map expiry ${timeLeft(r.task_map_expiry_utc)}`,
+          `💰 ${esc(r.plunders_left ?? '?')}${has(r.plunders_used) ? '/' + total : ''} left`)
+      + line(coords(r.x,r.y), esc(r.owner_alliance || ''))
+      + sub(esc(r.owner_name || ''), esc(taskCategory(r)), String(r.special_shiny).toLowerCase() === 'true' ? '✨ Shiny' : '');
+  }
+
+  if(tab === 'players'){
+
+    return `<div class="card-top"><span>${name(r.display_name)}</span><span>${power(r.power_value)}</span></div>`
+      + line(`HQ ${esc(r.hq_level || '?')} · ${esc(r.display_alliance || '—')}`, coords(r.x,r.y))
+      + sub(
+          `Troops ${power(r.troops_value)}`,
+          has(r.shield_until) ? `🛡 ${timeLeft(r.shield_until)}` : '',
+          esc(r.activity_tier || ''),
+          `Seen ${when(r.last_seen_utc)}`);
+  }
+
+  if(tab === 'resources'){
+
+    return `<div class="card-top"><span>Lv ${esc(r.resource_level)} ${esc(r.resource_family)}</span><span>${esc(r.gathering_status || '')}</span></div>`
+      + line(coords(r.x,r.y), has(r.squad_power) ? `Power ${power(r.squad_power)}` : '')
+      + sub(esc(r.owner_name || ''), esc(r.occupier_alliance || ''), `Seen ${when(r.last_seen_utc)}`);
+  }
+
+  if(tab === 'trucks'){
+
+    return `<div class="card-top"><span>${name(r.truck_name)}</span><span>${power(r.squad_power)}</span></div>`
+      + line(
+          has(r.arrive_utc) ? `⏱ ${timeLeft(r.arrive_utc)}` : `Arrival ${esc(r.arrival_seconds ?? '—')} s`,
+          `💰 ${esc(r.truck_plunders_left ?? '?')} left`)
+      + line(coords(r.live_x,r.live_y), esc(r.truck_alliance || ''))
+      + sub(esc(r.truck_status || ''), esc(r.squad_type || ''), has(r.truck_hq) ? `HQ ${esc(r.truck_hq)}` : '');
+  }
+
+  return `<div class="card-top"><span>${name(r.player_name)}</span><span>${power(r.power)}</span></div>`
+    + line(esc(r.squad_type || ''), esc(r.alliance || ''))
+    + sub(esc(r.source || ''), esc(r.slot_label || ''), `Seen ${when(r.last_seen)}`);
+}
+
+/* Every non-empty field stays available under "Details". */
+function cardHtml(r){
+
+  const details =
+    Object.entries(r)
+      .filter(([,v]) => has(v))
+      .map(([k,v]) => `<dt>${esc(headerValue(k))}</dt><dd>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</dd>`)
+      .join('');
+
+  return `<article class="card">${cardBody(r)}<details><summary>Details</summary><dl>${details}</dl></details></article>`;
 }
 
 
@@ -2044,6 +1981,13 @@ function renderTable(){
 
   /* ---------- HEADER ---------- */
 
+  const mobile = mobileQuery.matches;
+
+  el('cards').innerHTML =
+    mobile
+      ? shown.map(cardHtml).join('') || '<div class="empty">No matching data</div>'
+      : '';
+
   el('thead').innerHTML = `
     <tr>
       ${
@@ -2078,7 +2022,7 @@ function renderTable(){
   /* ---------- BODY ---------- */
 
   el('tbody').innerHTML =
-    shown
+    (mobile ? [] : shown)
       .map(
         r => `
           <tr>
@@ -2199,9 +2143,12 @@ function renderTable(){
     pageSize === 'all';
 
   el('status').textContent =
-    `${LABELS[tab]} · ` +
-    `${fmtTime(new Date())} ` +
-    `${localTz()}`;
+    mobile
+      ? `${f.length.toLocaleString()} ${LABELS[tab].toLowerCase()} · ` +
+        `${f.length ? start + 1 : 0}–${start + shown.length}`
+      : `${LABELS[tab]} · ${fmtTime(new Date())} ${localTz()}`;
+
+  syncPanelButtons();
 
   /* Always return horizontal scroll to the left
      after changing page/filter. */
@@ -2224,6 +2171,8 @@ el('prevBtn').onclick =
       page--;
 
       renderTable();
+
+      showTop();
     }
   };
 
@@ -2254,9 +2203,19 @@ el('nextBtn').onclick =
       page++;
 
       renderTable();
+
+      showTop();
     }
   };
 
+
+function showTop(){
+
+  if(mobileQuery.matches){
+    el('wrap').previousElementSibling.scrollIntoView();
+    window.scrollBy(0,-el('tabs').offsetHeight);
+  }
+}
 
 /* =========================================================
    LOAD TAB
@@ -2345,6 +2304,9 @@ async function loadTab(){
         </td>
       </tr>
     `;
+
+    el('cards').innerHTML =
+      `<div class="empty">${esc(e.message)}</div>`;
 
     el('status').textContent =
       'Data load failed';
