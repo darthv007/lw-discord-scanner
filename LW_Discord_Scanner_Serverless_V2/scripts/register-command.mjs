@@ -43,4 +43,4 @@ if (!res.ok) {
   process.exit(1);
 }
 
-console.log("Registered /scan:", body);
+console.log("Registered /scan:", body); 
