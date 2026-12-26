@@ -1,6 +1,6 @@
-import crypto from "node:crypto";
+import nacl from "tweetnacl";
 
-function json(body, status = 200) {
+function response(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -9,42 +9,50 @@ function json(body, status = 200) {
   });
 }
 
-function verifyDiscord(request, rawBody) {
-  const signature = request.headers.get("x-signature-ed25519");
-  const timestamp = request.headers.get("x-signature-timestamp");
-  const publicKeyHex = process.env.DISCORD_PUBLIC_KEY || "";
+async function getRawBody(request) {
+  return await request.text();
+}
 
-  if (!signature || !timestamp || !publicKeyHex) {
+function verifyDiscord(request, rawBody) {
+  const signature =
+    request.headers.get("x-signature-ed25519");
+
+  const timestamp =
+    request.headers.get("x-signature-timestamp");
+
+  const publicKey =
+    process.env.DISCORD_PUBLIC_KEY || "";
+
+  if (!signature || !timestamp || !publicKey) {
     return false;
   }
 
   try {
-    const keyDer = Buffer.concat([
-      Buffer.from("302a300506032b6570032100", "hex"),
-      Buffer.from(publicKeyHex, "hex")
-    ]);
-
-    const publicKey = crypto.createPublicKey({
-      key: keyDer,
-      format: "der",
-      type: "spki"
-    });
-
-    return crypto.verify(
-      null,
+    return nacl.sign.detached.verify(
       Buffer.from(`${timestamp}${rawBody}`),
-      publicKey,
-      Buffer.from(signature, "hex")
+      Buffer.from(signature, "hex"),
+      Buffer.from(publicKey, "hex")
     );
   } catch {
     return false;
   }
 }
 
-function channelAllowed(interaction) {
-  const raw = process.env.ALLOWED_CHANNEL_IDS || "";
+function guildAllowed(interaction) {
+  const allowed =
+    (process.env.ALLOWED_GUILD_ID || "").trim();
 
-  if (!raw.trim()) {
+  return (
+    !allowed ||
+    String(interaction.guild_id || "") === allowed
+  );
+}
+
+function channelAllowed(interaction) {
+  const raw =
+    (process.env.ALLOWED_CHANNEL_IDS || "").trim();
+
+  if (!raw) {
     return true;
   }
 
@@ -55,91 +63,114 @@ function channelAllowed(interaction) {
       .filter(Boolean)
   );
 
-  return allowed.has(String(interaction.channel_id || ""));
-}
-
-function guildAllowed(interaction) {
-  const expected = (process.env.ALLOWED_GUILD_ID || "").trim();
-
-  return (
-    !expected ||
-    String(interaction.guild_id || "") === expected
+  return allowed.has(
+    String(interaction.channel_id || "")
   );
 }
 
-async function dispatchWorkflow({ attachment, interaction }) {
+async function dispatchWorkflow(attachment, interaction) {
   const owner = process.env.GITHUB_OWNER;
   const repo = process.env.GITHUB_REPO;
-  const branch = process.env.GITHUB_BRANCH || "main";
-  const workflow = process.env.GITHUB_WORKFLOW || "process-scan.yml";
-  const token = process.env.GITHUB_TOKEN;
+  const branch =
+    process.env.GITHUB_BRANCH || "main";
+  const workflow =
+    process.env.GITHUB_WORKFLOW ||
+    "process-scan.yml";
+  const token =
+    process.env.GITHUB_TOKEN;
 
   if (!owner || !repo || !token) {
     throw new Error(
-      "GitHub deployment variables are missing in Vercel."
+      "GitHub configuration is missing."
     );
   }
 
   const url =
     `https://api.github.com/repos/` +
-    `${encodeURIComponent(owner)}/` +
-    `${encodeURIComponent(repo)}/` +
-    `actions/workflows/` +
-    `${encodeURIComponent(workflow)}/dispatches`;
+    `${owner}/${repo}/actions/workflows/` +
+    `${workflow}/dispatches`;
 
-  const payload = {
+  const body = {
     ref: branch,
     inputs: {
-      attachment_url: String(attachment.url || ""),
-      filename: String(
-        attachment.filename || "scan.zip"
-      ),
-      channel_id: String(
-        interaction.channel_id || ""
-      ),
-      guild_id: String(
-        interaction.guild_id || ""
-      )
+      attachment_url:
+        String(attachment.url || ""),
+
+      filename:
+        String(
+          attachment.filename ||
+          "scan.zip"
+        ),
+
+      channel_id:
+        String(
+          interaction.channel_id || ""
+        ),
+
+      guild_id:
+        String(
+          interaction.guild_id || ""
+        )
     }
   };
 
-  const response = await fetch(url, {
+  const result = await fetch(url, {
     method: "POST",
+
     headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "Content-Type": "application/json",
-      "User-Agent": "LW-Discord-Scanner"
+      Authorization:
+        `Bearer ${token}`,
+
+      Accept:
+        "application/vnd.github+json",
+
+      "X-GitHub-Api-Version":
+        "2022-11-28",
+
+      "Content-Type":
+        "application/json",
+
+      "User-Agent":
+        "LW-Discord-Scanner"
     },
-    body: JSON.stringify(payload)
+
+    body: JSON.stringify(body)
   });
 
-  if (!response.ok) {
-    const text = await response.text();
+  if (!result.ok) {
+    const text =
+      await result.text();
 
     throw new Error(
-      `GitHub workflow dispatch failed: ` +
-      `${response.status} ${text}`
+      `GitHub workflow failed: ` +
+      `${result.status} ${text}`
     );
   }
 }
 
 export default async function handler(request) {
+
   if (request.method !== "POST") {
-    return json(
+    return response(
       { error: "Method not allowed" },
       405
     );
   }
 
-  // IMPORTANT:
-  // Read the exact raw request body BEFORE parsing JSON.
-  const rawBody = await request.text();
+  const rawBody =
+    await getRawBody(request);
 
-  if (!verifyDiscord(request, rawBody)) {
-    return json(
-      { error: "Invalid Discord signature" },
+  if (
+    !verifyDiscord(
+      request,
+      rawBody
+    )
+  ) {
+    return response(
+      {
+        error:
+          "Invalid Discord signature"
+      },
       401
     );
   }
@@ -147,59 +178,71 @@ export default async function handler(request) {
   let interaction;
 
   try {
-    interaction = JSON.parse(rawBody);
+    interaction =
+      JSON.parse(rawBody);
   } catch {
-    return json(
-      { error: "Invalid JSON" },
+    return response(
+      {
+        error: "Invalid JSON"
+      },
       400
     );
   }
 
   // Discord endpoint verification
   if (interaction.type === 1) {
-    return json({ type: 1 });
+    return response({
+      type: 1
+    });
   }
 
-  // /scan command
+  // /scan
   if (
     interaction.type === 2 &&
     interaction.data?.name === "scan"
   ) {
+
     if (!guildAllowed(interaction)) {
-      return json({
+      return response({
         type: 4,
         data: {
           content:
-            "This LW Scanner is not enabled in this server.",
+            "LW Scanner is not enabled in this server.",
           flags: 64
         }
       });
     }
 
-    if (!channelAllowed(interaction)) {
-      return json({
+    if (
+      !channelAllowed(interaction)
+    ) {
+      return response({
         type: 4,
         data: {
           content:
-            "This channel is not enabled for LW Scanner.",
+            "LW Scanner is not enabled in this channel.",
           flags: 64
         }
       });
     }
 
-    const attachmentOption =
-      (interaction.data?.options || []).find(
-        x => x.name === "file"
+    const option =
+      (
+        interaction.data?.options || []
+      ).find(
+        item =>
+          item.name === "file"
       );
 
     const attachmentId =
-      attachmentOption?.value;
+      option?.value;
 
     const attachment =
       attachmentId
-        ? interaction.data?.resolved?.attachments?.[
-            attachmentId
-          ]
+        ? interaction.data
+            ?.resolved
+            ?.attachments
+            ?.[attachmentId]
         : null;
 
     if (
@@ -209,45 +252,50 @@ export default async function handler(request) {
         attachment.filename || ""
       )
     ) {
-      return json({
+      return response({
         type: 4,
         data: {
           content:
-            "Please attach a `.csv` or `.zip` scanner export.",
+            "Please attach a .csv or .zip scanner export.",
           flags: 64
         }
       });
     }
 
     try {
-      await dispatchWorkflow({
+
+      await dispatchWorkflow(
         attachment,
         interaction
-      });
+      );
 
-      return json({
+      return response({
         type: 4,
         data: {
           content:
-            "📥 Scan queued. I’ll post the Scanner View here when processing is complete."
+            "📥 Scan received. Processing has started."
         }
       });
+
     } catch (error) {
-      return json({
+
+      return response({
         type: 4,
         data: {
           content:
-            `❌ Could not queue this scan: ${error.message}`,
+            `❌ ${error.message}`,
           flags: 64
         }
       });
     }
   }
 
-  return json({
+  return response({
     type: 4,
     data: {
-      content: "Unsupported interaction."
+      content:
+        "Unsupported interaction.",
+      flags: 64
     }
   });
 }
