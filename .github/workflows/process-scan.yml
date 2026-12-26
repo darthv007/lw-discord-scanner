@@ -31,15 +31,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Process scan
+      - name: Process scanner upload
         env:
           VIEWER_BASE_URL: ${{ secrets.VIEWER_BASE_URL }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
@@ -48,21 +50,34 @@ jobs:
           CHANNEL_ID: ${{ inputs.channel_id }}
         run: |
           cd LW_Discord_Scanner_Serverless_V2
+
           node scripts/process-scan.mjs \
             --attachment-url "$ATTACHMENT_URL" \
             --filename "$SCAN_FILENAME" \
             --channel-id "$CHANNEL_ID"
+
+      - name: Show generated data
+        run: |
+          echo "Generated scanner files:"
+          find LW_Discord_Scanner_Serverless_V2/data \
+            -maxdepth 3 \
+            -type f \
+            -print | sort
 
       - name: Commit scanner data
         run: |
           git config user.name "lw-scanner-bot"
           git config user.email "lw-scanner-bot@users.noreply.github.com"
 
+          echo "Force-adding generated scanner data..."
           git add -f LW_Discord_Scanner_Serverless_V2/data
 
+          echo "Staged changes:"
           git status --short
 
-          if ! git diff --cached --quiet; then
+          if git diff --cached --quiet; then
+            echo "No scanner data changes to commit."
+          else
             git commit -m "Update LW scanner snapshot"
             git push
           fi
