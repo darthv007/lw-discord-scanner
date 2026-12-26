@@ -417,7 +417,9 @@ tr:hover td{
   .card-top>*,.card-row>*{min-width:0}
   .card-top{font-size:15px;font-weight:700}
   .card-row{margin-top:5px}
-  .card .sub{color:var(--muted);font-size:12px;margin-top:5px}
+  .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;margin-top:8px}
+  .fields>div>span{display:block;color:var(--muted);font-size:11px}
+  .fields b{font-weight:600}
   .card summary{color:#8fb0ff;font-size:12px;padding:8px 0 2px;cursor:pointer}
   .card dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3px 8px;margin:6px 0 0;font-size:12px}
   .card dt{color:var(--muted)}
@@ -1593,8 +1595,8 @@ function syncPanelButtons(){
 
     b.textContent =
       (name === 'filters'
-        ? `Filters${active ? ` (${active})` : ''}`
-        : 'Sort') + (open ? ' ▴' : ' ▾');
+        ? `🔎 Filters${active ? ` (${active} on)` : ''}`
+        : '↕ Sort & rows') + (open ? ' ▴' : ' ▾');
   });
 }
 
@@ -1841,61 +1843,53 @@ const timeLeft = v => dateValue(v) ? countdownHtml(v) : '—';
 
 const when = v => has(v) ? esc(fmtTime(v)) : '—';
 
-const coords = (x,y) => `📍 ${has(x) ? esc(x) : '?'}, ${has(y) ? esc(y) : '?'}`;
+const FIELD_LABELS = {
+  x:'X', y:'Y', live_x:'X', live_y:'Y',
+  hq_level:'HQ level', truck_hq:'HQ level',
+  display_alliance:'Alliance', owner_alliance:'Alliance', truck_alliance:'Alliance',
+  occupier_alliance:'Alliance',
+  power_value:'Power', troops_value:'Troops',
+  shield_until:'Shield expires in',
+  task_end_utc:'Task ends in', task_map_expiry_utc:'Map expiry in',
+  last_seen_utc:'Last seen', last_seen:'Last seen', live_updated_at:'Last updated',
+  truck_plunders_left:'Plunders left', arrival_seconds:'Arrival (seconds)'
+};
 
-const line = (a,b='') => `<div class="card-row"><span>${a}</span><span>${b}</span></div>`;
-
-const sub = (...parts) => `<div class="sub">${parts.filter(Boolean).join(' · ')}</div>`;
-
+/* Same fields as the desktop table, shown as labelled values. */
 function cardBody(r){
 
-  const power = v => has(v) ? esc(formatPower(v)) : '—';
-  const name = v => esc(v || 'Unknown');
+  const titleKey = {
+    tasks:'task_label', players:'display_name', resources:'resource_family',
+    trucks:'truck_name', squads:'player_name'
+  }[tab];
 
-  if(tab === 'tasks'){
+  const value = k => {
+    let v = r[k];
+    if(k === 'task_status') return esc(taskCategory(r));
+    if(!has(v)) return '—';
+    if(['task_end_utc','task_map_expiry_utc','shield_until'].includes(k)) return countdownHtml(v);
+    if(['last_seen_utc','last_seen'].includes(k)) return when(v);
+    if(k === 'live_updated_at' && Number(v)) return when(Number(v) * 1000);
+    if(['power_value','power','squad_power','troops_value'].includes(k)) return esc(formatPower(v));
+    return esc(v);
+  };
 
-    const running = dateValue(r.task_end_utc) > Date.now();
-    const total = (Number(r.plunders_used) || 0) + (Number(r.plunders_left) || 0);
+  const stars = tab === 'tasks'
+    ? `<span class="star">${'★'.repeat(Number(r.task_star) || 0)}</span> `
+    : '';
 
-    return `<div class="card-top"><span><span class="star">${'★'.repeat(Number(r.task_star) || 0)}</span> ${name(r.task_label)}</span></div>`
-      + line(
-          running ? `⏱ ${timeLeft(r.task_end_utc)}` : `Complete · map expiry ${timeLeft(r.task_map_expiry_utc)}`,
-          `💰 ${esc(r.plunders_left ?? '?')}${has(r.plunders_used) ? '/' + total : ''} left`)
-      + line(coords(r.x,r.y), esc(r.owner_alliance || ''))
-      + sub(esc(r.owner_name || ''), esc(taskCategory(r)), String(r.special_shiny).toLowerCase() === 'true' ? '✨ Shiny' : '');
-  }
+  const fields =
+    preferred[tab]
+      .filter(k => k !== titleKey && k !== 'task_star')
+      .map(k => `<div><span>${esc(FIELD_LABELS[k] || headerValue(k))}</span><b>${value(k)}</b></div>`)
+      .join('');
 
-  if(tab === 'players'){
+  const arrive = tab === 'trucks' && has(r.arrive_utc)
+    ? `<div><span>Arrives in</span><b>${countdownHtml(r.arrive_utc)}</b></div>`
+    : '';
 
-    return `<div class="card-top"><span>${name(r.display_name)}</span><span>${power(r.power_value)}</span></div>`
-      + line(`HQ ${esc(r.hq_level || '?')} · ${esc(r.display_alliance || '—')}`, coords(r.x,r.y))
-      + sub(
-          `Troops ${power(r.troops_value)}`,
-          has(r.shield_until) ? `🛡 ${timeLeft(r.shield_until)}` : '',
-          esc(r.activity_tier || ''),
-          `Seen ${when(r.last_seen_utc)}`);
-  }
-
-  if(tab === 'resources'){
-
-    return `<div class="card-top"><span>Lv ${esc(r.resource_level)} ${esc(r.resource_family)}</span><span>${esc(r.gathering_status || '')}</span></div>`
-      + line(coords(r.x,r.y), has(r.squad_power) ? `Power ${power(r.squad_power)}` : '')
-      + sub(esc(r.owner_name || ''), esc(r.occupier_alliance || ''), `Seen ${when(r.last_seen_utc)}`);
-  }
-
-  if(tab === 'trucks'){
-
-    return `<div class="card-top"><span>${name(r.truck_name)}</span><span>${power(r.squad_power)}</span></div>`
-      + line(
-          has(r.arrive_utc) ? `⏱ ${timeLeft(r.arrive_utc)}` : `Arrival ${esc(r.arrival_seconds ?? '—')} s`,
-          `💰 ${esc(r.truck_plunders_left ?? '?')} left`)
-      + line(coords(r.live_x,r.live_y), esc(r.truck_alliance || ''))
-      + sub(esc(r.truck_status || ''), esc(r.squad_type || ''), has(r.truck_hq) ? `HQ ${esc(r.truck_hq)}` : '');
-  }
-
-  return `<div class="card-top"><span>${name(r.player_name)}</span><span>${power(r.power)}</span></div>`
-    + line(esc(r.squad_type || ''), esc(r.alliance || ''))
-    + sub(esc(r.source || ''), esc(r.slot_label || ''), `Seen ${when(r.last_seen)}`);
+  return `<div class="card-top"><span>${stars}${esc(r[titleKey] || 'Unknown')}</span></div>`
+    + `<div class="fields">${fields}${arrive}</div>`;
 }
 
 /* Every non-empty field stays available under "Details". */
