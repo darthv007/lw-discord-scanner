@@ -3,57 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1116">
 <title>LW Scanner</title>
 
 <style>
 :root{
-  --bg:#0b0e13;
-  --panel:#121720;
-  --panel2:#181f2b;
-  --line:#252e3b;
+  --bg:#0f1116;
+  --panel:#171b23;
+  --panel2:#1d2330;
+  --line:#2b3342;
   --text:#f3f5f8;
-  --muted:#8f9aaa;
+  --muted:#9da7b5;
   --accent:#4f82ff;
   --green:#62d99a;
   --orange:#ffbd4a;
   --red:#ff6464;
 }
 
-*{
+/* =========================================================
+   GLOBAL
+   ========================================================= */
+
+*,
+*::before,
+*::after{
   box-sizing:border-box;
 }
 
-html,
+html{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:hidden;
+}
+
 body{
   margin:0;
-  padding:0;
   width:100%;
-  min-height:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:hidden;
   background:var(--bg);
   color:var(--text);
   font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 }
 
-body{
-  overflow-x:hidden;
+select,
+input,
+button{
+  font:inherit;
 }
 
-/* =========================
+button{
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+/* =========================================================
    HEADER
-   ========================= */
+   ========================================================= */
 
 header{
-  padding:12px 16px;
-  background:linear-gradient(180deg,#171d27,#10151d);
+  width:100%;
+  padding:14px 16px;
+  background:linear-gradient(180deg,#1a1f28,#14181f);
   border-bottom:1px solid var(--line);
   position:sticky;
   top:0;
-  z-index:50;
+  z-index:30;
 }
 
 .top{
+  width:100%;
   display:flex;
-  gap:12px;
+  gap:10px;
   align-items:center;
   justify-content:space-between;
   flex-wrap:wrap;
@@ -62,7 +89,7 @@ header{
 .brand{
   font-size:20px;
   font-weight:800;
-  letter-spacing:-.2px;
+  line-height:1.2;
 }
 
 .small{
@@ -73,29 +100,20 @@ header{
 .select,
 button,
 input{
-  font:inherit;
-  background:#0d1219;
+  background:#0f131a;
   color:var(--text);
   border:1px solid var(--line);
-  border-radius:9px;
+  border-radius:8px;
   padding:9px 11px;
+  min-width:0;
 }
 
 .select{
-  min-width:170px;
-}
-
-button{
-  cursor:pointer;
+  min-width:180px;
 }
 
 button:hover{
   border-color:#4969a8;
-}
-
-button:disabled{
-  opacity:.35;
-  cursor:not-allowed;
 }
 
 .primary{
@@ -103,41 +121,49 @@ button:disabled{
   border-color:var(--accent);
 }
 
-/* =========================
+#serverSelect{
+  max-width:100%;
+}
+
+/* =========================================================
    META
-   ========================= */
+   ========================================================= */
 
 .meta{
+  width:100%;
   display:flex;
-  gap:7px;
+  gap:10px;
   flex-wrap:wrap;
-  margin-top:9px;
+  margin-top:10px;
 }
 
 .pill{
   padding:6px 9px;
-  background:#0d1218;
+  background:#0e1218;
   border:1px solid var(--line);
   border-radius:999px;
   font-size:12px;
   color:#dce2ea;
+  white-space:nowrap;
 }
 
-/* =========================
+/* =========================================================
    TABS
-   ========================= */
+   ========================================================= */
 
 .tabs{
+  width:100%;
   display:flex;
   gap:6px;
   overflow-x:auto;
-  scrollbar-width:none;
-  padding:8px 12px;
+  overflow-y:hidden;
+  padding:10px 12px;
   background:var(--panel);
   border-bottom:1px solid var(--line);
   position:sticky;
   top:81px;
-  z-index:40;
+  z-index:20;
+  scrollbar-width:none;
 }
 
 .tabs::-webkit-scrollbar{
@@ -145,10 +171,11 @@ button:disabled{
 }
 
 .tab{
+  flex:0 0 auto;
   white-space:nowrap;
-  padding:8px 12px;
+  padding:9px 13px;
   border-radius:8px;
-  background:#10151d;
+  background:#11161e;
   border:1px solid var(--line);
   color:var(--text);
 }
@@ -158,30 +185,27 @@ button:disabled{
   border-color:#4b74ca;
 }
 
-/* =========================
-   FILTER CONTROLS
-   ========================= */
+/* =========================================================
+   FILTERS
+   ========================================================= */
 
 .controls{
-  padding:9px 12px;
+  width:100%;
+  padding:10px 12px;
   background:var(--panel);
   display:flex;
-  gap:7px;
+  gap:8px;
   flex-wrap:wrap;
   align-items:center;
   border-bottom:1px solid var(--line);
 }
 
 .controls input[type=text]{
-  min-width:210px;
+  min-width:220px;
 }
 
 .controls input[type=number]{
   width:105px;
-}
-
-.controls .select{
-  min-width:145px;
 }
 
 .hint{
@@ -189,100 +213,121 @@ button:disabled{
   font-size:12px;
 }
 
-/* =========================
-   DATA TOOLBAR
-   ========================= */
+/* =========================================================
+   RESULTS BAR
+   ========================================================= */
 
-.data-toolbar{
+.results-bar{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:10px;
-  padding:8px 12px;
-  background:#0f141c;
+
+  gap:8px;
+
+  padding:7px 12px;
+
+  background:#11151c;
   border-bottom:1px solid var(--line);
+
+  overflow:hidden;
 }
 
-.data-status{
+.results-info{
+  flex:1 1 auto;
   min-width:0;
-  flex:1;
-  font-size:12px;
+
   color:var(--muted);
+  font-size:12px;
+
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
 }
 
-.data-status .count{
-  color:var(--text);
-  font-weight:700;
-}
-
-/* COMPACT PAGINATION */
-
 .pagination{
   flex:0 0 auto;
+
   display:flex;
   align-items:center;
-  justify-content:center;
+  justify-content:flex-end;
+
   gap:4px;
+
   white-space:nowrap;
 }
 
-.page-btn{
-  width:32px;
-  height:30px;
-  padding:0;
-  border-radius:7px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:16px;
-  line-height:1;
+.pagination button{
+  height:34px;
+  padding:5px 9px;
+  min-width:38px;
+  white-space:nowrap;
+  font-size:12px;
 }
 
 .page-info{
-  min-width:46px;
+  min-width:38px;
   text-align:center;
-  color:#c8d0dc;
+  color:var(--muted);
   font-size:12px;
-  font-weight:600;
+  white-space:nowrap;
 }
 
-/* =========================
-   TABLE AREA
-   ========================= */
+/* =========================================================
+   TABLE
+   ========================================================= */
 
 .wrap{
   width:100%;
+  max-width:100%;
+  min-width:0;
+
   overflow:auto;
+
+  max-height:calc(100vh - 240px);
+
   -webkit-overflow-scrolling:touch;
-  max-height:calc(100vh - 245px);
+  scrollbar-width:thin;
 }
 
 table{
-  width:max-content;
-  min-width:100%;
+  width:100%;
+  min-width:760px;
+
   border-collapse:collapse;
+
   font-size:12.5px;
 }
 
 th{
   position:sticky;
   top:0;
-  z-index:10;
+  z-index:5;
+
   background:#202733;
-  padding:9px 10px;
+
+  padding:10px;
+
   text-align:left;
+
   white-space:nowrap;
+
   border-bottom:1px solid #3a4353;
+
   cursor:pointer;
 }
 
 td{
   padding:8px 10px;
-  border-bottom:1px solid #202733;
+
+  border-bottom:1px solid #242b37;
+
   white-space:nowrap;
+
+  vertical-align:middle;
 }
 
 tr:hover td{
@@ -297,6 +342,7 @@ tr:hover td{
 
 .count{
   font-weight:800;
+  font-variant-numeric:tabular-nums;
 }
 
 .green{
@@ -320,180 +366,266 @@ tr:hover td{
   font-variant-numeric:tabular-nums;
 }
 
-/* =========================
+/* =========================================================
    FOOTER
-   ========================= */
+   ========================================================= */
 
 .footer{
-  padding:8px 12px;
+  padding:10px 12px;
   color:var(--muted);
-  font-size:11px;
+  font-size:12px;
   border-top:1px solid var(--line);
 }
 
-/* =========================
+/* =========================================================
    MOBILE
-   ========================= */
+   ========================================================= */
 
 @media(max-width:700px){
 
+  html,
+  body{
+    width:100%;
+    max-width:100%;
+    overflow-x:hidden !important;
+  }
+
   header{
-    padding:10px 12px;
+    padding:10px;
   }
 
   .top{
-    display:block;
+    align-items:stretch;
+    flex-direction:column;
+    gap:8px;
   }
 
   .brand{
-    font-size:19px;
+    font-size:20px;
   }
 
   .small{
-    margin-top:2px;
     font-size:11px;
+    line-height:1.3;
   }
 
   #serverSelect{
     width:100%;
-    margin-top:8px;
     min-width:0;
+    height:42px;
   }
+
+  /* ---------- META ---------- */
 
   .meta{
     gap:5px;
-    margin-top:7px;
+
+    flex-wrap:nowrap;
+
+    overflow-x:auto;
+    overflow-y:hidden;
+
+    scrollbar-width:none;
+
+    padding-bottom:1px;
+  }
+
+  .meta::-webkit-scrollbar{
+    display:none;
   }
 
   .pill{
-    font-size:10.5px;
-    padding:5px 7px;
+    flex:0 0 auto;
+    font-size:11px;
+    padding:6px 8px;
   }
 
+  /* ---------- TABS ---------- */
+
   .tabs{
-    top:116px;
-    padding:7px 9px;
+    position:sticky;
+    top:126px;
+
+    padding:7px;
+
+    gap:5px;
   }
 
   .tab{
-    padding:7px 10px;
-    font-size:12px;
+    padding:8px 11px;
+    font-size:13px;
   }
 
+  /* ---------- CONTROLS ---------- */
+
   .controls{
-    padding:8px;
-    gap:6px;
+    padding:7px;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:5px;
   }
 
   .controls input[type=text]{
     width:100%;
     min-width:0;
-    height:38px;
+    grid-column:1 / -1;
   }
 
-  .controls .select{
-    flex:1 1 calc(50% - 6px);
+  .controls input[type=number],
+  .controls .select,
+  .controls select,
+  .controls button{
+    width:100%;
     min-width:0;
+    max-width:100%;
     height:38px;
-    padding:7px 8px;
+
+    padding:6px 8px;
+
     font-size:12px;
   }
 
-  .controls input[type=number]{
-    flex:1;
-    width:auto;
-    min-width:0;
-    height:38px;
+  /* ---------- RESULTS ---------- */
+
+  .results-bar{
+    padding:5px 7px;
+
+    gap:5px;
   }
 
-  .controls button{
-    height:38px;
-    padding:7px 12px;
-  }
-
-  /* IMPORTANT:
-     Pagination is now in its own compact row.
-     It will NEVER create a right-side blank column.
-  */
-
-  .data-toolbar{
-    padding:7px 8px;
-    gap:7px;
-  }
-
-  .data-status{
-    font-size:11px;
+  .results-info{
+    font-size:10px;
   }
 
   .pagination{
     gap:3px;
   }
 
-  .page-btn{
-    width:30px;
-    height:29px;
-    font-size:15px;
+  .pagination button{
+    min-width:32px;
+    height:31px;
+
+    padding:3px 6px;
+
+    font-size:10px;
   }
 
   .page-info{
-    min-width:40px;
-    font-size:11px;
+    min-width:30px;
+    font-size:10px;
   }
 
+  /* ---------- TABLE ---------- */
+
   .wrap{
-    max-height:calc(100vh - 330px);
+    width:100%;
+    max-width:100%;
+
     overflow-x:auto;
     overflow-y:auto;
+
+    max-height:calc(100vh - 365px);
+
+    border:0;
   }
 
   table{
-    min-width:680px;
-    font-size:12px;
+    min-width:760px;
+    width:max-content;
   }
 
   th{
+    position:sticky;
+    top:0;
+
     padding:8px;
+
+    font-size:10px;
   }
 
   td{
-    padding:7px 8px;
+    padding:8px;
+
+    font-size:12px;
   }
 
+  /* Keep the table inside its own scroll area.
+     NEVER allow the body itself to scroll sideways. */
+
   .footer{
-    display:none;
+    padding:7px;
+    font-size:10px;
   }
 }
 
-/* =========================
+/* =========================================================
    VERY SMALL PHONES
-   ========================= */
+   ========================================================= */
 
-@media(max-width:420px){
+@media(max-width:430px){
 
-  .data-toolbar{
-    display:flex;
-    align-items:center;
+  header{
+    padding:8px;
   }
 
-  .data-status{
-    max-width:55%;
+  .brand{
+    font-size:19px;
   }
 
-  .pagination{
-    margin-left:auto;
+  .tabs{
+    top:124px;
   }
 
-  .page-btn{
-    width:29px;
-    height:28px;
+  .controls{
+    grid-template-columns:1fr;
+  }
+
+  .controls input[type=text]{
+    grid-column:auto;
+  }
+
+  .results-bar{
+    gap:3px;
+  }
+
+  .results-info{
+    font-size:9px;
+  }
+
+  .pagination button{
+    min-width:29px;
+    height:29px;
+
+    padding:2px 5px;
+
+    font-size:9px;
   }
 
   .page-info{
-    min-width:38px;
+    min-width:26px;
+    font-size:9px;
   }
 
-  table{
-    min-width:650px;
+  .wrap{
+    max-height:calc(100vh - 390px);
+  }
+}
+
+/* =========================================================
+   LANDSCAPE PHONE
+   ========================================================= */
+
+@media(max-width:900px) and (orientation:landscape){
+
+  .tabs{
+    top:100px;
+  }
+
+  .wrap{
+    max-height:calc(100vh - 250px);
   }
 }
 </style>
@@ -549,28 +681,24 @@ tr:hover td{
 
 <div id="controls" class="controls"></div>
 
-<!--
-  IMPORTANT:
-  Pagination is completely separated from the table.
-  This prevents the large blank right-side area on mobile.
--->
+<!-- =======================================================
+     COMPACT MOBILE-SAFE RESULTS BAR
+     ======================================================= -->
 
-<div class="data-toolbar">
+<div class="results-bar">
 
-  <div class="data-status">
-    <span id="status">Loading…</span>
-    ·
-    <span id="rowsInfo">0 rows</span>
+  <div
+    id="status"
+    class="results-info">
+    Loading…
   </div>
 
   <div class="pagination">
 
     <button
       id="prevBtn"
-      class="page-btn"
-      aria-label="Previous page"
-      title="Previous page">
-      ‹
+      type="button">
+      ← Prev
     </button>
 
     <span
@@ -581,10 +709,8 @@ tr:hover td{
 
     <button
       id="nextBtn"
-      class="page-btn"
-      aria-label="Next page"
-      title="Next page">
-      ›
+      type="button">
+      Next →
     </button>
 
   </div>
@@ -606,14 +732,21 @@ tr:hover td{
 </div>
 
 <div class="footer">
-  LW Scanner
-</div>
 
+  <span id="rowsInfo">
+    0 rows
+  </span>
+
+</div>
 
 <script>
 
+/* =========================================================
+   CONFIG
+   ========================================================= */
+
 const BASE =
-  (window.LW_DATA_BASE || '').replace(/\/$/,'');
+  (window.LW_DATA_BASE || '').replace(/\/$/, '');
 
 const TAB_ORDER = [
   'tasks',
@@ -630,7 +763,6 @@ const LABELS = {
   trucks:'Trucks',
   squads:'Squads'
 };
-
 
 const CFG = {
 
@@ -653,12 +785,20 @@ const CFG = {
       [
         'Plunderable',
         'plunderable',
-        ['','True','False']
+        [
+          '',
+          'True',
+          'False'
+        ]
       ],
       [
         'Shiny',
         'special_shiny',
-        ['','True','False']
+        [
+          '',
+          'True',
+          'False'
+        ]
       ],
       ['Alliance','owner_alliance'],
       ['Plunders Left','plunders_left']
@@ -676,7 +816,6 @@ const CFG = {
     ]
   },
 
-
   players:{
     filters:[
       ['Alliance','display_alliance'],
@@ -684,7 +823,11 @@ const CFG = {
       [
         'Recently Active',
         'recently_active',
-        ['','True','False']
+        [
+          '',
+          'True',
+          'False'
+        ]
       ]
     ],
 
@@ -700,7 +843,6 @@ const CFG = {
     ]
   },
 
-
   resources:{
     filters:[
       ['Resource Level','resource_level'],
@@ -708,7 +850,11 @@ const CFG = {
       [
         'Occupied',
         'occupied',
-        ['','True','False']
+        [
+          '',
+          'True',
+          'False'
+        ]
       ],
       ['Gathering','gathering_status'],
       ['Alliance','occupier_alliance']
@@ -724,7 +870,6 @@ const CFG = {
     ]
   },
 
-
   trucks:{
     filters:[
       ['Alliance','truck_alliance'],
@@ -735,7 +880,11 @@ const CFG = {
       [
         'Plunderable',
         'plunderable_at_capture_end',
-        ['','True','False']
+        [
+          '',
+          'True',
+          'False'
+        ]
       ],
       ['Tier','truck_tier']
     ],
@@ -748,7 +897,6 @@ const CFG = {
       ['Owner','owner_name','text']
     ]
   },
-
 
   squads:{
     filters:[
@@ -768,7 +916,6 @@ const CFG = {
   }
 
 };
-
 
 const preferred = {
 
@@ -839,6 +986,9 @@ const preferred = {
 
 };
 
+/* =========================================================
+   STATE
+   ========================================================= */
 
 let indexData = null;
 
@@ -859,23 +1009,24 @@ let page = 1;
 let pageSize = 100;
 
 
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
 const el = id =>
   document.getElementById(id);
 
-
 const esc = s =>
-  String(s ?? '')
-    .replace(
-      /[&<>"']/g,
-      c => ({
-        '&':'&amp;',
-        '<':'&lt;',
-        '>':'&gt;',
-        '"':'&quot;',
-        "'":'&#39;'
-      }[c])
-    );
-
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c])
+  );
 
 function safeBase(){
 
@@ -893,18 +1044,16 @@ function safeBase(){
   return true;
 }
 
-
 function url(p){
 
   return `${BASE}/${p.replace(/^\//,'')}`;
-
 }
-
 
 async function getJson(u,cacheKey){
 
-  if(cache.has(cacheKey))
+  if(cache.has(cacheKey)){
     return cache.get(cacheKey);
+  }
 
   const r =
     await fetch(
@@ -914,93 +1063,79 @@ async function getJson(u,cacheKey){
       }
     );
 
-  if(!r.ok)
+  if(!r.ok){
     throw new Error(
       `${r.status} ${u}`
     );
+  }
 
   const j =
     await r.json();
 
-  cache.set(
-    cacheKey,
-    j
-  );
+  cache.set(cacheKey,j);
 
   return j;
 }
-
 
 function localTz(){
 
   return (
     Intl.DateTimeFormat()
       .resolvedOptions()
-      .timeZone ||
-    'Local'
+      .timeZone || 'Local'
   );
-
 }
-
 
 function fmtTime(v){
 
-  const d =
-    new Date(v);
+  const d = new Date(v);
 
-  if(
-    Number.isNaN(
-      d.getTime()
-    )
-  )
-    return String(v || '');
-
-  return d.toLocaleString(
-    undefined,
-    {
-      dateStyle:'medium',
-      timeStyle:'medium'
-    }
-  );
-
+  return Number.isNaN(d.getTime())
+    ? String(v || '')
+    : d.toLocaleString(
+        undefined,
+        {
+          dateStyle:'medium',
+          timeStyle:'medium'
+        }
+      );
 }
-
 
 function fmtUtc(v){
 
   return v
-    ? new Date(v)
-        .toLocaleString(
-          undefined,
-          {
-            dateStyle:'medium',
-            timeStyle:'medium',
-            timeZone:'UTC'
-          }
-        ) + ' UTC'
+    ? new Date(v).toLocaleString(
+        undefined,
+        {
+          dateStyle:'medium',
+          timeStyle:'medium',
+          timeZone:'UTC'
+        }
+      ) + ' UTC'
     : '—';
-
 }
-
 
 function formatPower(v){
 
   const raw =
     String(v ?? '').trim();
 
-  if(!raw)
+  if(!raw){
     return '';
+  }
 
   const n =
     Number(
       raw.replace(/,/g,'')
     );
 
-  if(!Number.isFinite(n))
+  if(!Number.isFinite(n)){
     return raw;
+  }
 
-  if(n === 0)
+  if(n === 0){
     return '0';
+  }
 
   return (
     n / 1e6
@@ -1009,9 +1144,7 @@ function formatPower(v){
     .replace(/\.00$/,'')
     .replace(/(\.\d)0$/,'$1')
     + 'M';
-
 }
-
 
 function dateValue(v){
 
@@ -1021,17 +1154,21 @@ function dateValue(v){
   return Number.isFinite(t)
     ? t
     : 0;
-
 }
 
+
+/* =========================================================
+   COUNTDOWN
+   ========================================================= */
 
 function countdownHtml(v){
 
   const t =
     dateValue(v);
 
-  if(!t)
+  if(!t){
     return esc(v);
+  }
 
   let s =
     Math.floor(
@@ -1047,20 +1184,15 @@ function countdownHtml(v){
         EXPIRED
       </span>
     `;
-
   }
 
-  let h =
-    Math.floor(
-      s / 3600
-    );
+  const h =
+    Math.floor(s / 3600);
 
   s %= 3600;
 
-  let m =
-    Math.floor(
-      s / 60
-    );
+  const m =
+    Math.floor(s / 60);
 
   s %= 60;
 
@@ -1080,16 +1212,12 @@ function countdownHtml(v){
       ${String(s).padStart(2,'0')}
     </span>
   `;
-
 }
-
 
 function countdownTick(){
 
   document
-    .querySelectorAll(
-      '[data-end]'
-    )
+    .querySelectorAll('[data-end]')
     .forEach(n => {
 
       let s =
@@ -1109,20 +1237,15 @@ function countdownTick(){
           'count red';
 
         return;
-
       }
 
-      let h =
-        Math.floor(
-          s / 3600
-        );
+      const h =
+        Math.floor(s / 3600);
 
       s %= 3600;
 
-      let m =
-        Math.floor(
-          s / 60
-        );
+      const m =
+        Math.floor(s / 60);
 
       s %= 60;
 
@@ -1130,11 +1253,13 @@ function countdownTick(){
         `${String(h).padStart(2,'0')}:` +
         `${String(m).padStart(2,'0')}:` +
         `${String(s).padStart(2,'0')}`;
-
     });
-
 }
 
+
+/* =========================================================
+   DATA
+   ========================================================= */
 
 function unique(rows,k){
 
@@ -1160,9 +1285,7 @@ function unique(rows,k){
         }
       )
   );
-
 }
-
 
 function taskCategory(r){
 
@@ -1177,9 +1300,7 @@ function taskCategory(r){
     ).toLowerCase();
 
   const left =
-    Number(
-      r.plunders_left
-    ) || 0;
+    Number(r.plunders_left) || 0;
 
   const completed =
     st === 'completed_on_map' ||
@@ -1195,29 +1316,30 @@ function taskCategory(r){
 
   if(
     active ||
-    left >= 1 && completed
-  )
+    (left >= 1 && completed)
+  ){
     return 'Ready to Plunder';
+  }
 
   return completed
     ? 'Exhausted'
     : ts || 'Unknown';
-
 }
-
 
 function taskCatMatch(r,v){
 
-  if(!v)
+  if(!v){
     return true;
+  }
 
   const c =
     taskCategory(r);
 
   if(
     v === 'Ready to Plunder'
-  )
+  ){
     return c === 'Ready to Plunder';
+  }
 
   if(v === 'Active'){
 
@@ -1243,29 +1365,32 @@ function taskCatMatch(r,v){
       !completed ||
       ts === 'active'
     );
-
   }
 
   if(
     v === 'Completed with Plunder'
-  )
+  ){
+
     return (
       c === 'Ready to Plunder' &&
-      Number(
-        r.plunders_left || 0
-      ) > 0 &&
+      Number(r.plunders_left || 0) > 0 &&
       String(
         r.task_status ?? ''
       ).toLowerCase() !== 'active'
     );
+  }
 
-  if(v === 'Exhausted')
+  if(v === 'Exhausted'){
     return c === 'Exhausted';
+  }
 
   return true;
-
 }
 
+
+/* =========================================================
+   TABS
+   ========================================================= */
 
 function setupTabs(){
 
@@ -1282,24 +1407,19 @@ function setupTabs(){
   el('tabs').innerHTML =
     TAB_ORDER
       .filter(
-        t =>
-          available.includes(t)
+        t => available.includes(t)
       )
       .map(
-        t =>
-          `<button class="tab ${
-            tab === t
-              ? 'active'
-              : ''
-          }"
-          onclick="switchTab('${t}')">
+        t => `
+          <button
+            class="tab ${tab === t ? 'active' : ''}"
+            onclick="switchTab('${t}')">
             ${LABELS[t]}
-          </button>`
+          </button>
+        `
       )
       .join('');
-
 }
-
 
 function switchTab(t){
 
@@ -1312,46 +1432,12 @@ function switchTab(t){
   page = 1;
 
   loadTab();
-
 }
 
 
-el('prevBtn').onclick = () => {
-
-  if(page > 1){
-
-    page--;
-
-    renderTable();
-
-    scrollDataTop();
-
-  }
-
-};
-
-
-el('nextBtn').onclick = () => {
-
-  page++;
-
-  renderTable();
-
-  scrollDataTop();
-
-};
-
-
-function scrollDataTop(){
-
-  const wrap =
-    el('wrap');
-
-  if(wrap)
-    wrap.scrollTop = 0;
-
-}
-
+/* =========================================================
+   SERVER
+   ========================================================= */
 
 function setupServerSelect(){
 
@@ -1366,11 +1452,12 @@ function setupServerSelect(){
   el('serverSelect').innerHTML =
     active
       .map(
-        s =>
-          `<option value="${esc(s.server)}">
+        s => `
+          <option value="${esc(s.server)}">
             Server ${esc(s.server)}
             — ${fmtTime(s.uploaded_utc)}
-          </option>`
+          </option>
+        `
       )
       .join('');
 
@@ -1380,7 +1467,6 @@ function setupServerSelect(){
       'No active scans.';
 
     return;
-
   }
 
   if(
@@ -1389,11 +1475,11 @@ function setupServerSelect(){
         String(s.server) ===
         String(currentServer)
     )
-  )
+  ){
+
     currentServer =
-      String(
-        active[0].server
-      );
+      String(active[0].server);
+  }
 
   el('serverSelect').value =
     currentServer;
@@ -1411,11 +1497,8 @@ function setupServerSelect(){
       page = 1;
 
       loadTab();
-
     };
-
 }
-
 
 function renderHeader(){
 
@@ -1441,9 +1524,12 @@ function renderHeader(){
 
   el('tzPill').textContent =
     `Local TZ ${localTz()}`;
-
 }
 
+
+/* =========================================================
+   CONTROLS
+   ========================================================= */
 
 function renderControls(){
 
@@ -1458,11 +1544,7 @@ function renderControls(){
   ){
 
     const vals =
-      f[2] ||
-      unique(
-        rows,
-        f[1]
-      );
+      f[2] || unique(rows,f[1]);
 
     h += `
       <select
@@ -1476,17 +1558,17 @@ function renderControls(){
         ${
           vals
             .map(
-              v =>
-                `<option value="${esc(v)}">
+              v => `
+                <option value="${esc(v)}">
                   ${esc(v)}
-                </option>`
+                </option>
+              `
             )
             .join('')
         }
 
       </select>
     `;
-
   }
 
   if(tab === 'players'){
@@ -1506,11 +1588,13 @@ function renderControls(){
         max="99"
         placeholder="Max HQ">
     `;
-
   }
 
   h += `
-    <select id="sort" class="select">
+    <select
+      id="sort"
+      class="select">
+
       <option value="">
         Sort By: Default
       </option>
@@ -1518,16 +1602,21 @@ function renderControls(){
       ${
         c.sorts
           .map(
-            s =>
-              `<option value="${s[1]}">
+            s => `
+              <option value="${s[1]}">
                 ${s[0]}
-              </option>`
+              </option>
+            `
           )
           .join('')
       }
+
     </select>
 
-    <select id="direction" class="select">
+    <select
+      id="direction"
+      class="select">
+
       <option value="asc">
         Ascending ↑
       </option>
@@ -1535,9 +1624,12 @@ function renderControls(){
       <option value="desc">
         Descending ↓
       </option>
+
     </select>
 
-    <select id="pageSize" class="select">
+    <select
+      id="pageSize"
+      class="select">
 
       <option value="50">
         50 rows
@@ -1565,7 +1657,8 @@ function renderControls(){
 
     </select>
 
-    <button onclick="resetView()">
+    <button
+      onclick="resetView()">
       Reset
     </button>
   `;
@@ -1584,9 +1677,7 @@ function renderControls(){
       page = 1;
 
       renderTable();
-
     };
-
 
   el('controls')
     .querySelectorAll(
@@ -1600,10 +1691,8 @@ function renderControls(){
             page = 1;
 
             renderTable();
-
           }
     );
-
 
   if(tab === 'players'){
 
@@ -1620,13 +1709,9 @@ function renderControls(){
           page = 1;
 
           renderTable();
-
         };
-
     }
-
   }
-
 
   el('sort').onchange =
     () => {
@@ -1640,9 +1725,7 @@ function renderControls(){
       page = 1;
 
       renderTable();
-
     };
-
 
   el('direction').onchange =
     () => {
@@ -1653,9 +1736,7 @@ function renderControls(){
       page = 1;
 
       renderTable();
-
     };
-
 
   el('pageSize').onchange =
     () => {
@@ -1670,11 +1751,8 @@ function renderControls(){
       page = 1;
 
       renderTable();
-
     };
-
 }
-
 
 function resetView(){
 
@@ -1687,9 +1765,12 @@ function resetView(){
   renderControls();
 
   renderTable();
-
 }
 
+
+/* =========================================================
+   FILTERING
+   ========================================================= */
 
 function filterRows(){
 
@@ -1709,15 +1790,12 @@ function filterRows(){
     x =
       x.filter(
         r =>
-          Object
-            .values(r)
+          Object.values(r)
             .join(' ')
             .toLowerCase()
             .includes(q)
       );
-
   }
-
 
   el('controls')
     .querySelectorAll(
@@ -1726,8 +1804,9 @@ function filterRows(){
     .forEach(
       s => {
 
-        if(!s.value)
+        if(!s.value){
           return;
+        }
 
         if(
           s.dataset.f ===
@@ -1749,18 +1828,12 @@ function filterRows(){
             x.filter(
               r =>
                 String(
-                  r[
-                    s.dataset.f
-                  ] ?? ''
-                ) ===
-                s.value
+                  r[s.dataset.f] ?? ''
+                ) === s.value
             );
-
         }
-
       }
     );
-
 
   if(tab === 'players'){
 
@@ -1776,13 +1849,9 @@ function filterRows(){
         x.filter(
           r =>
             (
-              Number(
-                r.hq_level
-              ) || 0
-            ) >=
-            Number(mi)
+              Number(r.hq_level) || 0
+            ) >= Number(mi)
         );
-
     }
 
     if(ma !== ''){
@@ -1791,34 +1860,33 @@ function filterRows(){
         x.filter(
           r =>
             (
-              Number(
-                r.hq_level
-              ) || 0
-            ) <=
-            Number(ma)
+              Number(r.hq_level) || 0
+            ) <= Number(ma)
         );
-
     }
-
   }
 
   return x;
-
 }
 
 
+/* =========================================================
+   SORTING
+   ========================================================= */
+
 function sortRows(x){
 
-  if(!sortKey)
+  if(!sortKey){
     return x;
+  }
 
   const type =
     (
-      CFG[tab].sorts.find(
-        s =>
-          s[1] ===
-          sortKey
-      ) || []
+      CFG[tab]
+        .sorts
+        .find(
+          s => s[1] === sortKey
+        ) || []
     )[2] || 'text';
 
   return x.sort(
@@ -1849,41 +1917,42 @@ function sortRows(x){
       }else{
 
         av =
-          String(av)
-            .toLowerCase();
+          String(av).toLowerCase();
 
         bv =
-          String(bv)
-            .toLowerCase();
-
+          String(bv).toLowerCase();
       }
 
-      if(av < bv)
+      if(av < bv){
+
         return sortDir === 'asc'
           ? -1
           : 1;
+      }
 
-      if(av > bv)
+      if(av > bv){
+
         return sortDir === 'asc'
           ? 1
           : -1;
+      }
 
       return 0;
-
     }
   );
-
 }
-
 
 function headerSort(k){
 
   if(
-    !CFG[tab].sorts.some(
-      s => s[1] === k
-    )
-  )
+    !CFG[tab]
+      .sorts
+      .some(
+        s => s[1] === k
+      )
+  ){
     return;
+  }
 
   if(sortKey === k){
 
@@ -1897,15 +1966,17 @@ function headerSort(k){
     sortKey = k;
 
     sortDir = 'asc';
-
   }
 
   renderControls();
 
   renderTable();
-
 }
 
+
+/* =========================================================
+   TABLE
+   ========================================================= */
 
 function headerValue(key){
 
@@ -1913,49 +1984,40 @@ function headerValue(key){
     .replaceAll('_',' ')
     .replace(
       /\b\w/g,
-      m =>
-        m.toUpperCase()
+      m => m.toUpperCase()
     );
-
 }
-
 
 function renderTable(){
 
+  const filtered =
+    filterRows();
+
   const f =
-    sortRows(
-      filterRows()
-    );
+    sortRows(filtered);
 
   const cols =
-    preferred[tab]
-      .filter(
-        k =>
-          f.some(
-            r =>
-              Object.prototype.hasOwnProperty.call(
-                r,
-                k
-              )
-          ) ||
-          rows.some(
-            r =>
-              Object.prototype.hasOwnProperty.call(
-                r,
-                k
-              )
-          )
-      );
-
+    preferred[tab].filter(
+      k =>
+        f.some(
+          r =>
+            Object.prototype
+              .hasOwnProperty
+              .call(r,k)
+        )
+        ||
+        rows.some(
+          r =>
+            Object.prototype
+              .hasOwnProperty
+              .call(r,k)
+        )
+    );
 
   const size =
     pageSize === 'all'
-      ? Math.max(
-          f.length,
-          1
-        )
+      ? Math.max(f.length,1)
       : pageSize;
-
 
   const pages =
     Math.max(
@@ -1965,15 +2027,12 @@ function renderTable(){
       )
     );
 
-
-  if(page > pages)
+  if(page > pages){
     page = pages;
-
+  }
 
   const start =
-    (page - 1) *
-    size;
-
+    (page - 1) * size;
 
   const shown =
     pageSize === 'all'
@@ -1983,46 +2042,45 @@ function renderTable(){
           start + size
         );
 
+  /* ---------- HEADER ---------- */
 
-  el('thead').innerHTML =
-    `
-      <tr>
-        ${
-          cols
-            .map(
-              k =>
-                `
-                <th
-                  onclick="headerSort('${k}')">
+  el('thead').innerHTML = `
+    <tr>
+      ${
+        cols
+          .map(
+            k => `
+              <th
+                onclick="headerSort('${k}')">
 
-                  ${esc(
-                    headerValue(k)
-                  )}
+                ${esc(
+                  headerValue(k)
+                )}
 
-                  ${
-                    sortKey === k
-                      ? (
-                          sortDir === 'asc'
-                            ? '↑'
-                            : '↓'
-                        )
-                      : '↕'
-                  }
+                ${
+                  sortKey === k
+                    ? (
+                        sortDir === 'asc'
+                          ? '↑'
+                          : '↓'
+                      )
+                    : '↕'
+                }
 
-                </th>
-                `
-            )
-            .join('')
-        }
-      </tr>
-    `;
+              </th>
+            `
+          )
+          .join('')
+      }
+    </tr>
+  `;
 
+  /* ---------- BODY ---------- */
 
   el('tbody').innerHTML =
     shown
       .map(
-        r =>
-          `
+        r => `
           <tr>
             ${
               cols
@@ -2031,7 +2089,6 @@ function renderTable(){
 
                     let v =
                       r[k] ?? '';
-
 
                     if(
                       [
@@ -2042,7 +2099,8 @@ function renderTable(){
                         'last_seen',
                         'live_updated_at',
                         'arrive_utc'
-                      ].includes(k) &&
+                      ].includes(k)
+                      &&
                       v
                     ){
 
@@ -2051,9 +2109,7 @@ function renderTable(){
                           ${countdownHtml(v)}
                         </td>
                       `;
-
                     }
-
 
                     if(k === 'task_status'){
 
@@ -2064,9 +2120,7 @@ function renderTable(){
                           )}
                         </td>
                       `;
-
                     }
-
 
                     if(k === 'task_star'){
 
@@ -2079,9 +2133,7 @@ function renderTable(){
                           }
                         </td>
                       `;
-
                     }
-
 
                     if(
                       [
@@ -2099,22 +2151,19 @@ function renderTable(){
                           )}
                         </td>
                       `;
-
                     }
-
 
                     return `
                       <td>
                         ${esc(v)}
                       </td>
                     `;
-
                   }
                 )
                 .join('')
             }
           </tr>
-          `
+        `
       )
       .join('')
       ||
@@ -2123,49 +2172,101 @@ function renderTable(){
           <td
             class="empty"
             colspan="${Math.max(cols.length,1)}">
+
             No matching data
+
           </td>
         </tr>
       `;
 
+  /* ---------- INFO ---------- */
 
   el('rowsInfo').textContent =
     `${f.length.toLocaleString()} matching / ` +
     `${rows.length.toLocaleString()} total`;
-
 
   el('pageInfo').textContent =
     pageSize === 'all'
       ? 'All'
       : `${page} / ${pages}`;
 
-
   el('prevBtn').disabled =
     page <= 1 ||
     pageSize === 'all';
 
-
   el('nextBtn').disabled =
     page >= pages ||
     pageSize === 'all';
-
 
   el('status').textContent =
     `${LABELS[tab]} · ` +
     `${fmtTime(new Date())} ` +
     `${localTz()}`;
 
+  /* Always return horizontal scroll to the left
+     after changing page/filter. */
 
-  scrollDataTop();
+  el('wrap').scrollLeft = 0;
 
+  el('wrap').scrollTop = 0;
 }
 
 
+/* =========================================================
+   PAGINATION
+   ========================================================= */
+
+el('prevBtn').onclick =
+  () => {
+
+    if(page > 1){
+
+      page--;
+
+      renderTable();
+    }
+  };
+
+el('nextBtn').onclick =
+  () => {
+
+    const filtered =
+      filterRows();
+
+    const size =
+      pageSize === 'all'
+        ? Math.max(
+            filtered.length,
+            1
+          )
+        : pageSize;
+
+    const pages =
+      Math.max(
+        1,
+        Math.ceil(
+          filtered.length / size
+        )
+      );
+
+    if(page < pages){
+
+      page++;
+
+      renderTable();
+    }
+  };
+
+
+/* =========================================================
+   LOAD TAB
+   ========================================================= */
+
 async function loadTab(){
 
-  if(!safeBase())
+  if(!safeBase()){
     return;
-
+  }
 
   const s =
     indexData.servers.find(
@@ -2174,25 +2275,21 @@ async function loadTab(){
         String(currentServer)
     );
 
-
-  if(!s)
+  if(!s){
     return;
-
+  }
 
   renderHeader();
 
   setupTabs();
-
 
   const key =
     `${currentServer}:` +
     `${s.uploaded_utc}:` +
     `${tab}`;
 
-
   const cached =
     cache.get(key);
-
 
   if(cached){
 
@@ -2203,13 +2300,10 @@ async function loadTab(){
     renderTable();
 
     return;
-
   }
-
 
   el('status').textContent =
     `Loading ${LABELS[tab]}…`;
-
 
   try{
 
@@ -2225,12 +2319,10 @@ async function loadTab(){
         key
       );
 
-
     cache.set(
       key,
       rows
     );
-
 
     renderControls();
 
@@ -2242,30 +2334,33 @@ async function loadTab(){
 
     renderControls();
 
-    el('tbody').innerHTML =
-      `
-        <tr>
-          <td
-            class="empty"
-            colspan="20">
-            ${esc(e.message)}
-          </td>
-        </tr>
-      `;
+    el('tbody').innerHTML = `
+      <tr>
+        <td
+          class="empty"
+          colspan="20">
+
+          ${esc(e.message)}
+
+        </td>
+      </tr>
+    `;
 
     el('status').textContent =
       'Data load failed';
-
   }
-
 }
 
 
+/* =========================================================
+   BOOT
+   ========================================================= */
+
 async function boot(){
 
-  if(!safeBase())
+  if(!safeBase()){
     return;
-
+  }
 
   try{
 
@@ -2274,7 +2369,6 @@ async function boot(){
         url('servers.json'),
         'index'
       );
-
 
     setupServerSelect();
 
@@ -2289,17 +2383,18 @@ async function boot(){
     el('status').textContent =
       'Could not load scanner server list: ' +
       e.message;
-
   }
-
 }
 
+
+/* =========================================================
+   LIVE COUNTDOWN
+   ========================================================= */
 
 setInterval(
   countdownTick,
   1000
 );
-
 
 boot();
 
