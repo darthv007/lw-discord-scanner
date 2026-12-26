@@ -3,25 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0e13">
 <title>LW Scanner</title>
 
 <style>
 :root{
   --bg:#0b0e13;
-  --panel:#11161d;
-  --panel2:#171d26;
-  --line:#252d39;
-  --text:#eef2f7;
-  --muted:#8e99a8;
+  --panel:#121720;
+  --panel2:#181f2b;
+  --line:#252e3b;
+  --text:#f3f5f8;
+  --muted:#8f9aaa;
   --accent:#4f82ff;
   --green:#62d99a;
   --orange:#ffbd4a;
   --red:#ff6464;
-  --headerH:58px;
-  --tabsH:39px;
-  --controlsH:46px;
-  --footerH:34px;
 }
 
 *{
@@ -30,89 +25,64 @@
 
 html,
 body{
-  width:100%;
-  height:100%;
   margin:0;
   padding:0;
+  width:100%;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 }
 
 body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Arial,
-    sans-serif;
-  font-size:12px;
-  overflow:hidden;
+  overflow-x:hidden;
 }
 
-/* ---------- HEADER ---------- */
+/* =========================
+   HEADER
+   ========================= */
 
 header{
-  height:var(--headerH);
-  padding:7px 9px;
-  background:rgba(17,22,29,.97);
+  padding:12px 16px;
+  background:linear-gradient(180deg,#171d27,#10151d);
   border-bottom:1px solid var(--line);
   position:sticky;
   top:0;
-  z-index:40;
-  backdrop-filter:blur(12px);
+  z-index:50;
 }
 
 .top{
-  height:30px;
   display:flex;
+  gap:12px;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
-}
-
-.brandBlock{
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:7px;
+  flex-wrap:wrap;
 }
 
 .brand{
-  font-size:16px;
-  line-height:1;
+  font-size:20px;
   font-weight:800;
-  white-space:nowrap;
+  letter-spacing:-.2px;
 }
 
 .small{
-  font-size:9px;
-  line-height:1;
+  font-size:12px;
   color:var(--muted);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
 }
 
 .select,
 button,
 input{
   font:inherit;
+  background:#0d1219;
   color:var(--text);
-  background:#0d1218;
   border:1px solid var(--line);
-  border-radius:7px;
-  min-height:30px;
+  border-radius:9px;
+  padding:9px 11px;
 }
 
-.select,
-button{
-  padding:5px 8px;
-}
-
-input{
-  padding:5px 8px;
+.select{
+  min-width:170px;
 }
 
 button{
@@ -120,12 +90,12 @@ button{
 }
 
 button:hover{
-  border-color:#4b67a1;
+  border-color:#4969a8;
 }
 
 button:disabled{
   opacity:.35;
-  cursor:default;
+  cursor:not-allowed;
 }
 
 .primary{
@@ -133,56 +103,41 @@ button:disabled{
   border-color:var(--accent);
 }
 
-#serverSelect{
-  min-width:145px;
-  max-width:200px;
-}
-
-/* ---------- META ---------- */
+/* =========================
+   META
+   ========================= */
 
 .meta{
-  height:17px;
-  margin-top:2px;
   display:flex;
-  align-items:center;
-  gap:4px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  scrollbar-width:none;
-}
-
-.meta::-webkit-scrollbar{
-  display:none;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:9px;
 }
 
 .pill{
-  flex:0 0 auto;
-  padding:2px 6px;
+  padding:6px 9px;
   background:#0d1218;
   border:1px solid var(--line);
   border-radius:999px;
-  font-size:9px;
-  line-height:12px;
-  color:#cfd6df;
-  white-space:nowrap;
+  font-size:12px;
+  color:#dce2ea;
 }
 
-/* ---------- TABS ---------- */
+/* =========================
+   TABS
+   ========================= */
 
 .tabs{
-  height:var(--tabsH);
   display:flex;
-  align-items:center;
-  gap:4px;
+  gap:6px;
   overflow-x:auto;
-  overflow-y:hidden;
-  padding:4px 6px;
+  scrollbar-width:none;
+  padding:8px 12px;
   background:var(--panel);
   border-bottom:1px solid var(--line);
   position:sticky;
-  top:var(--headerH);
-  z-index:35;
-  scrollbar-width:none;
+  top:81px;
+  z-index:40;
 }
 
 .tabs::-webkit-scrollbar{
@@ -190,137 +145,158 @@ button:disabled{
 }
 
 .tab{
-  flex:0 0 auto;
   white-space:nowrap;
-  padding:5px 9px;
-  min-height:28px;
-  border-radius:7px;
-  background:#0d1218;
+  padding:8px 12px;
+  border-radius:8px;
+  background:#10151d;
   border:1px solid var(--line);
-  color:#cdd5df;
-  font-size:10px;
-  line-height:16px;
+  color:var(--text);
 }
 
 .tab.active{
-  background:#243866;
-  border-color:#4d73c4;
-  color:#fff;
+  background:#243968;
+  border-color:#4b74ca;
 }
 
-/* ---------- FILTER BAR ---------- */
+/* =========================
+   FILTER CONTROLS
+   ========================= */
 
 .controls{
-  height:var(--controlsH);
-  display:flex;
-  align-items:center;
-  gap:5px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  padding:5px 6px;
+  padding:9px 12px;
   background:var(--panel);
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  align-items:center;
   border-bottom:1px solid var(--line);
-  position:sticky;
-  top:calc(var(--headerH) + var(--tabsH));
-  z-index:30;
-  scrollbar-width:none;
 }
 
-.controls::-webkit-scrollbar{
-  display:none;
+.controls input[type=text]{
+  min-width:210px;
 }
 
-.controls input[type="text"]{
-  flex:0 0 165px;
-  min-width:165px;
-}
-
-.controls input[type="number"]{
-  flex:0 0 78px;
-  width:78px;
-  min-width:78px;
+.controls input[type=number]{
+  width:105px;
 }
 
 .controls .select{
-  flex:0 0 auto;
-  min-width:105px;
-  max-width:180px;
+  min-width:145px;
 }
 
-.controls button{
-  flex:0 0 auto;
+.hint{
+  color:var(--muted);
+  font-size:12px;
 }
 
-/* ---------- TABLE ---------- */
+/* =========================
+   DATA TOOLBAR
+   ========================= */
+
+.data-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:8px 12px;
+  background:#0f141c;
+  border-bottom:1px solid var(--line);
+}
+
+.data-status{
+  min-width:0;
+  flex:1;
+  font-size:12px;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.data-status .count{
+  color:var(--text);
+  font-weight:700;
+}
+
+/* COMPACT PAGINATION */
+
+.pagination{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  white-space:nowrap;
+}
+
+.page-btn{
+  width:32px;
+  height:30px;
+  padding:0;
+  border-radius:7px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  line-height:1;
+}
+
+.page-info{
+  min-width:46px;
+  text-align:center;
+  color:#c8d0dc;
+  font-size:12px;
+  font-weight:600;
+}
+
+/* =========================
+   TABLE AREA
+   ========================= */
 
 .wrap{
-  height:calc(
-    100vh -
-    var(--headerH) -
-    var(--tabsH) -
-    var(--controlsH) -
-    var(--footerH)
-  );
+  width:100%;
   overflow:auto;
-  overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
+  max-height:calc(100vh - 245px);
 }
 
 table{
   width:max-content;
   min-width:100%;
-  border-collapse:separate;
-  border-spacing:0;
-  font-size:11px;
+  border-collapse:collapse;
+  font-size:12.5px;
 }
 
 th{
   position:sticky;
   top:0;
-  z-index:15;
-  background:#1a2029;
-  padding:7px 8px;
+  z-index:10;
+  background:#202733;
+  padding:9px 10px;
   text-align:left;
   white-space:nowrap;
-  border-bottom:1px solid #303948;
+  border-bottom:1px solid #3a4353;
   cursor:pointer;
-  color:#aeb8c5;
-  font-size:9px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.03em;
-  backdrop-filter:blur(8px);
-}
-
-th:hover{
-  color:#fff;
 }
 
 td{
-  padding:5px 8px;
+  padding:8px 10px;
+  border-bottom:1px solid #202733;
   white-space:nowrap;
-  border-bottom:1px solid #1d2430;
-  color:#dce2e9;
-  height:29px;
 }
 
-tbody tr:nth-child(even) td{
-  background:rgba(255,255,255,.012);
-}
-
-tbody tr:hover td{
-  background:#141b24;
+tr:hover td{
+  background:#161c26;
 }
 
 .empty{
-  padding:30px !important;
+  padding:40px;
   text-align:center;
   color:var(--muted);
 }
 
 .count{
   font-weight:800;
-  font-variant-numeric:tabular-nums;
 }
 
 .green{
@@ -342,179 +318,182 @@ tbody tr:hover td{
 
 .power{
   font-variant-numeric:tabular-nums;
-  font-weight:600;
 }
 
-/* ---------- FOOTER ---------- */
+/* =========================
+   FOOTER
+   ========================= */
 
 .footer{
-  height:var(--footerH);
-  min-height:var(--footerH);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:3px 7px;
+  padding:8px 12px;
   color:var(--muted);
-  font-size:9px;
-  background:var(--panel);
+  font-size:11px;
   border-top:1px solid var(--line);
 }
 
-.footerInfo{
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:5px;
-  overflow:hidden;
-}
-
-.footerInfo span{
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.footerDot{
-  opacity:.45;
-}
-
-.pager{
-  flex:0 0 auto;
-  display:flex;
-  align-items:center;
-  gap:3px;
-}
-
-.pagerBtn{
-  width:24px;
-  height:24px;
-  min-height:24px;
-  padding:0;
-  border-radius:6px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:17px;
-  line-height:1;
-}
-
-.pageInfo{
-  min-width:38px;
-  text-align:center;
-  color:var(--muted);
-  font-size:9px;
-  white-space:nowrap;
-}
-
-/* ---------- MOBILE ---------- */
+/* =========================
+   MOBILE
+   ========================= */
 
 @media(max-width:700px){
 
-  :root{
-    --headerH:55px;
-    --tabsH:37px;
-    --controlsH:43px;
-    --footerH:32px;
-  }
-
   header{
-    padding:6px 7px;
+    padding:10px 12px;
   }
 
   .top{
-    height:29px;
+    display:block;
   }
 
   .brand{
-    font-size:14px;
-  }
-
-  .brandBlock{
-    gap:5px;
+    font-size:19px;
   }
 
   .small{
-    display:none;
+    margin-top:2px;
+    font-size:11px;
   }
 
   #serverSelect{
-    min-width:122px;
-    max-width:145px;
-    font-size:10px;
-    padding-left:7px;
-    padding-right:7px;
+    width:100%;
+    margin-top:8px;
+    min-width:0;
+  }
+
+  .meta{
+    gap:5px;
+    margin-top:7px;
   }
 
   .pill{
-    font-size:8px;
-    padding:2px 5px;
+    font-size:10.5px;
+    padding:5px 7px;
   }
 
   .tabs{
-    padding:4px 5px;
-    gap:3px;
+    top:116px;
+    padding:7px 9px;
   }
 
   .tab{
-    padding:4px 8px;
-    min-height:27px;
-    font-size:9px;
+    padding:7px 10px;
+    font-size:12px;
   }
 
   .controls{
-    gap:4px;
-    padding:4px 5px;
+    padding:8px;
+    gap:6px;
   }
 
-  .controls input[type="text"]{
-    flex:0 0 145px;
-    min-width:145px;
-  }
-
-  .controls input[type="number"]{
-    flex:0 0 66px;
-    width:66px;
-    min-width:66px;
+  .controls input[type=text]{
+    width:100%;
+    min-width:0;
+    height:38px;
   }
 
   .controls .select{
-    min-width:95px;
+    flex:1 1 calc(50% - 6px);
+    min-width:0;
+    height:38px;
+    padding:7px 8px;
+    font-size:12px;
+  }
+
+  .controls input[type=number]{
+    flex:1;
+    width:auto;
+    min-width:0;
+    height:38px;
+  }
+
+  .controls button{
+    height:38px;
+    padding:7px 12px;
+  }
+
+  /* IMPORTANT:
+     Pagination is now in its own compact row.
+     It will NEVER create a right-side blank column.
+  */
+
+  .data-toolbar{
+    padding:7px 8px;
+    gap:7px;
+  }
+
+  .data-status{
+    font-size:11px;
+  }
+
+  .pagination{
+    gap:3px;
+  }
+
+  .page-btn{
+    width:30px;
+    height:29px;
+    font-size:15px;
+  }
+
+  .page-info{
+    min-width:40px;
+    font-size:11px;
+  }
+
+  .wrap{
+    max-height:calc(100vh - 330px);
+    overflow-x:auto;
+    overflow-y:auto;
   }
 
   table{
-    font-size:10px;
+    min-width:680px;
+    font-size:12px;
   }
 
   th{
-    padding:6px 7px;
-    font-size:8px;
+    padding:8px;
   }
 
   td{
-    padding:5px 7px;
-    height:27px;
-    font-size:10px;
+    padding:7px 8px;
   }
 
   .footer{
-    padding:3px 6px;
+    display:none;
+  }
+}
+
+/* =========================
+   VERY SMALL PHONES
+   ========================= */
+
+@media(max-width:420px){
+
+  .data-toolbar{
+    display:flex;
+    align-items:center;
   }
 
-  .footerInfo{
-    max-width:calc(100% - 88px);
+  .data-status{
+    max-width:55%;
   }
 
-  .pagerBtn{
-    width:23px;
-    height:23px;
-    min-height:23px;
+  .pagination{
+    margin-left:auto;
   }
 
-  .pageInfo{
-    min-width:34px;
-    font-size:8px;
+  .page-btn{
+    width:29px;
+    height:28px;
+  }
+
+  .page-info{
+    min-width:38px;
+  }
+
+  table{
+    min-width:650px;
   }
 }
 </style>
@@ -525,331 +504,388 @@ tbody tr:hover td{
 <body>
 
 <header>
+
   <div class="top">
 
-    <div class="brandBlock">
+    <div>
       <div class="brand">⚔️ LW Scanner</div>
-      <div class="small">Shared scanner snapshot</div>
+
+      <div class="small">
+        Shared scanner snapshot — browser-side filtering, sorting and countdowns
+      </div>
     </div>
 
     <select
       id="serverSelect"
       class="select"
-      aria-label="Server"
-    ></select>
+      aria-label="Server">
+    </select>
 
   </div>
 
   <div class="meta">
-    <span id="serverPill" class="pill">Server —</span>
-    <span id="sourcePill" class="pill">Source —</span>
-    <span id="expiryPill" class="pill">Expires —</span>
-    <span id="tzPill" class="pill">Local TZ —</span>
+
+    <span id="serverPill" class="pill">
+      Server —
+    </span>
+
+    <span id="sourcePill" class="pill">
+      Source —
+    </span>
+
+    <span id="expiryPill" class="pill">
+      Expires —
+    </span>
+
+    <span id="tzPill" class="pill">
+      Local TZ —
+    </span>
+
   </div>
+
 </header>
 
 <div id="tabs" class="tabs"></div>
 
 <div id="controls" class="controls"></div>
 
-<div
-  class="wrap"
-  id="wrap"
->
-  <table>
-    <thead id="thead"></thead>
-    <tbody id="tbody"></tbody>
-  </table>
-</div>
+<!--
+  IMPORTANT:
+  Pagination is completely separated from the table.
+  This prevents the large blank right-side area on mobile.
+-->
 
-<div class="footer">
+<div class="data-toolbar">
 
-  <div class="footerInfo">
+  <div class="data-status">
     <span id="status">Loading…</span>
-    <span class="footerDot">•</span>
+    ·
     <span id="rowsInfo">0 rows</span>
   </div>
 
-  <div class="pager">
+  <div class="pagination">
+
     <button
       id="prevBtn"
-      class="pagerBtn"
+      class="page-btn"
       aria-label="Previous page"
-      title="Previous"
-    >‹</button>
+      title="Previous page">
+      ‹
+    </button>
 
     <span
       id="pageInfo"
-      class="pageInfo"
-    >1 / 1</span>
+      class="page-info">
+      1 / 1
+    </span>
 
     <button
       id="nextBtn"
-      class="pagerBtn"
+      class="page-btn"
       aria-label="Next page"
-      title="Next"
-    >›</button>
+      title="Next page">
+      ›
+    </button>
+
   </div>
 
 </div>
+
+<div
+  class="wrap"
+  id="wrap">
+
+  <table>
+
+    <thead id="thead"></thead>
+
+    <tbody id="tbody"></tbody>
+
+  </table>
+
+</div>
+
+<div class="footer">
+  LW Scanner
+</div>
+
 
 <script>
 
 const BASE =
-  (window.LW_DATA_BASE || "")
-    .replace(/\/$/, "");
+  (window.LW_DATA_BASE || '').replace(/\/$/,'');
 
 const TAB_ORDER = [
-  "tasks",
-  "players",
-  "resources",
-  "trucks",
-  "squads"
+  'tasks',
+  'players',
+  'resources',
+  'trucks',
+  'squads'
 ];
 
 const LABELS = {
-  tasks: "Tasks",
-  players: "Players",
-  resources: "Resources",
-  trucks: "Trucks",
-  squads: "Squads"
+  tasks:'Tasks',
+  players:'Players',
+  resources:'Resources',
+  trucks:'Trucks',
+  squads:'Squads'
 };
+
 
 const CFG = {
 
-  tasks: {
-    filters: [
+  tasks:{
+    filters:[
       [
-        "Category",
-        "__task_category",
+        'Category',
+        '__task_category',
         [
-          "",
-          "Ready to Plunder",
-          "Active",
-          "Completed with Plunder",
-          "Exhausted"
+          '',
+          'Ready to Plunder',
+          'Active',
+          'Completed with Plunder',
+          'Exhausted'
         ]
       ],
-      ["Star", "task_star"],
-      ["Rarity", "task_rarity"],
-      ["Color", "task_color"],
+      ['Star','task_star'],
+      ['Rarity','task_rarity'],
+      ['Color','task_color'],
       [
-        "Plunderable",
-        "plunderable",
-        ["", "True", "False"]
+        'Plunderable',
+        'plunderable',
+        ['','True','False']
       ],
       [
-        "Shiny",
-        "special_shiny",
-        ["", "True", "False"]
+        'Shiny',
+        'special_shiny',
+        ['','True','False']
       ],
-      ["Alliance", "owner_alliance"],
-      ["Plunders Left", "plunders_left"]
+      ['Alliance','owner_alliance'],
+      ['Plunders Left','plunders_left']
     ],
 
-    sorts: [
-      ["Stars", "task_star", "num"],
-      ["Plunders Left", "plunders_left", "num"],
-      ["Expiry", "task_end_utc", "date"],
-      ["Last Seen", "last_seen_utc", "date"],
-      ["Owner", "owner_name", "text"],
-      ["Alliance", "owner_alliance", "text"],
-      ["X", "x", "num"],
-      ["Y", "y", "num"]
+    sorts:[
+      ['Stars','task_star','num'],
+      ['Plunders Left','plunders_left','num'],
+      ['Expiry','task_end_utc','date'],
+      ['Last Seen','last_seen_utc','date'],
+      ['Owner','owner_name','text'],
+      ['Alliance','owner_alliance','text'],
+      ['X','x','num'],
+      ['Y','y','num']
     ]
   },
 
-  players: {
-    filters: [
-      ["Alliance", "display_alliance"],
-      ["Activity", "activity_tier"],
+
+  players:{
+    filters:[
+      ['Alliance','display_alliance'],
+      ['Activity','activity_tier'],
       [
-        "Recently Active",
-        "recently_active",
-        ["", "True", "False"]
+        'Recently Active',
+        'recently_active',
+        ['','True','False']
       ]
     ],
 
-    sorts: [
-      ["Power", "power_value", "num"],
-      ["Troops", "troops_value", "num"],
-      ["HQ Level", "hq_level", "num"],
-      ["Shield Time Remaining", "shield_until", "date"],
-      ["Last Seen", "last_seen_utc", "date"],
-      ["Name", "display_name", "text"],
-      ["X", "x", "num"],
-      ["Y", "y", "num"]
+    sorts:[
+      ['Power','power_value','num'],
+      ['Troops','troops_value','num'],
+      ['HQ Level','hq_level','num'],
+      ['Shield Time Remaining','shield_until','date'],
+      ['Last Seen','last_seen_utc','date'],
+      ['Name','display_name','text'],
+      ['X','x','num'],
+      ['Y','y','num']
     ]
   },
 
-  resources: {
-    filters: [
-      ["Resource Level", "resource_level"],
-      ["Family", "resource_family"],
+
+  resources:{
+    filters:[
+      ['Resource Level','resource_level'],
+      ['Family','resource_family'],
       [
-        "Occupied",
-        "occupied",
-        ["", "True", "False"]
+        'Occupied',
+        'occupied',
+        ['','True','False']
       ],
-      ["Gathering", "gathering_status"],
-      ["Alliance", "occupier_alliance"]
+      ['Gathering','gathering_status'],
+      ['Alliance','occupier_alliance']
     ],
 
-    sorts: [
-      ["Resource Level", "resource_level", "num"],
-      ["Squad Power", "squad_power", "num"],
-      ["Last Seen", "last_seen_utc", "date"],
-      ["X", "x", "num"],
-      ["Y", "y", "num"],
-      ["Owner", "owner_name", "text"]
+    sorts:[
+      ['Resource Level','resource_level','num'],
+      ['Squad Power','squad_power','num'],
+      ['Last Seen','last_seen_utc','date'],
+      ['X','x','num'],
+      ['Y','y','num'],
+      ['Owner','owner_name','text']
     ]
   },
 
-  trucks: {
-    filters: [
-      ["Alliance", "truck_alliance"],
-      ["Country", "country"],
-      ["HQ", "truck_hq"],
-      ["Squad Type", "squad_type"],
-      ["Status", "truck_status"],
+
+  trucks:{
+    filters:[
+      ['Alliance','truck_alliance'],
+      ['Country','country'],
+      ['HQ','truck_hq'],
+      ['Squad Type','squad_type'],
+      ['Status','truck_status'],
       [
-        "Plunderable",
-        "plunderable_at_capture_end",
-        ["", "True", "False"]
+        'Plunderable',
+        'plunderable_at_capture_end',
+        ['','True','False']
       ],
-      ["Tier", "truck_tier"]
+      ['Tier','truck_tier']
     ],
 
-    sorts: [
-      ["Squad Power", "squad_power", "num"],
-      ["Arrival", "arrival_seconds", "num"],
-      ["Plunders Left", "truck_plunders_left", "num"],
-      ["Last Updated", "live_updated_at", "date"],
-      ["Owner", "owner_name", "text"]
+    sorts:[
+      ['Squad Power','squad_power','num'],
+      ['Arrival','arrival_seconds','num'],
+      ['Plunders Left','truck_plunders_left','num'],
+      ['Last Updated','live_updated_at','date'],
+      ['Owner','owner_name','text']
     ]
   },
 
-  squads: {
-    filters: [
-      ["Alliance", "alliance"],
-      ["Squad Type", "squad_type"],
-      ["Source", "source"],
-      ["Slot", "slot_label"]
+
+  squads:{
+    filters:[
+      ['Alliance','alliance'],
+      ['Squad Type','squad_type'],
+      ['Source','source'],
+      ['Slot','slot_label']
     ],
 
-    sorts: [
-      ["Power", "power", "num"],
-      ["Last Seen", "last_seen", "date"],
-      ["Player", "player_name", "text"],
-      ["Alliance", "alliance", "text"],
-      ["Squad Type", "squad_type", "text"]
+    sorts:[
+      ['Power','power','num'],
+      ['Last Seen','last_seen','date'],
+      ['Player','player_name','text'],
+      ['Alliance','alliance','text'],
+      ['Squad Type','squad_type','text']
     ]
   }
 
 };
 
+
 const preferred = {
 
-  tasks: [
-    "task_star",
-    "task_label",
-    "x",
-    "y",
-    "plunders_left",
-    "plunderable",
-    "task_status",
-    "task_end_utc",
-    "task_map_expiry_utc",
-    "owner_name",
-    "owner_alliance",
-    "special_shiny"
+  tasks:[
+    'task_star',
+    'task_label',
+    'x',
+    'y',
+    'plunders_left',
+    'plunderable',
+    'task_status',
+    'task_end_utc',
+    'task_map_expiry_utc',
+    'owner_name',
+    'owner_alliance',
+    'special_shiny'
   ],
 
-  players: [
-    "display_name",
-    "display_alliance",
-    "hq_level",
-    "power_value",
-    "troops_value",
-    "x",
-    "y",
-    "shield_until",
-    "activity_tier",
-    "last_seen_utc"
+  players:[
+    'display_name',
+    'display_alliance',
+    'hq_level',
+    'power_value',
+    'troops_value',
+    'x',
+    'y',
+    'shield_until',
+    'activity_tier',
+    'last_seen_utc'
   ],
 
-  resources: [
-    "resource_level",
-    "resource_family",
-    "x",
-    "y",
-    "occupied",
-    "owner_name",
-    "occupier_alliance",
-    "squad_power",
-    "gathering_status",
-    "last_seen_utc"
+  resources:[
+    'resource_level',
+    'resource_family',
+    'x',
+    'y',
+    'occupied',
+    'owner_name',
+    'occupier_alliance',
+    'squad_power',
+    'gathering_status',
+    'last_seen_utc'
   ],
 
-  trucks: [
-    "truck_name",
-    "truck_alliance",
-    "truck_hq",
-    "squad_power",
-    "squad_type",
-    "live_x",
-    "live_y",
-    "truck_status",
-    "truck_plunders_left",
-    "arrival_seconds",
-    "live_updated_at"
+  trucks:[
+    'truck_name',
+    'truck_alliance',
+    'truck_hq',
+    'squad_power',
+    'squad_type',
+    'live_x',
+    'live_y',
+    'truck_status',
+    'truck_plunders_left',
+    'arrival_seconds',
+    'live_updated_at'
   ],
 
-  squads: [
-    "player_name",
-    "alliance",
-    "squad_type",
-    "power",
-    "source",
-    "slot_label",
-    "last_seen"
+  squads:[
+    'player_name',
+    'alliance',
+    'squad_type',
+    'power',
+    'source',
+    'slot_label',
+    'last_seen'
   ]
 
 };
 
+
 let indexData = null;
-let currentServer = "";
-let tab = "tasks";
+
+let currentServer = '';
+
+let tab = 'tasks';
+
 let rows = [];
+
 let cache = new Map();
-let sortKey = "";
-let sortDir = "asc";
+
+let sortKey = '';
+
+let sortDir = 'asc';
+
 let page = 1;
+
 let pageSize = 100;
+
 
 const el = id =>
   document.getElementById(id);
 
+
 const esc = s =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    c => ({
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[c])
-  );
+  String(s ?? '')
+    .replace(
+      /[&<>"']/g,
+      c => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+      }[c])
+    );
+
 
 function safeBase(){
 
-  if (
+  if(
     !BASE ||
-    BASE.includes("YOUR_REPO")
+    BASE.includes('YOUR_REPO')
   ){
-    el("status").textContent =
-      "Set viewer/config.js → LW_DATA_BASE first.";
+
+    el('status').textContent =
+      'Set viewer/config.js → LW_DATA_BASE first.';
 
     return false;
   }
@@ -857,138 +893,145 @@ function safeBase(){
   return true;
 }
 
+
 function url(p){
-  return `${BASE}/${p.replace(/^\//,"")}`;
+
+  return `${BASE}/${p.replace(/^\//,'')}`;
+
 }
 
-async function getJson(u, cacheKey){
 
-  if(cache.has(cacheKey)){
+async function getJson(u,cacheKey){
+
+  if(cache.has(cacheKey))
     return cache.get(cacheKey);
-  }
-
-  const separator =
-    u.includes("?") ? "&" : "?";
-
-  const cacheBust =
-    cacheKey === "index"
-      ? ""
-      : `${separator}v=${encodeURIComponent(cacheKey)}`;
 
   const r =
     await fetch(
-      `${u}${cacheBust}`,
+      u,
       {
-        cache:"no-store"
+        cache:'no-store'
       }
     );
 
-  if(!r.ok){
+  if(!r.ok)
     throw new Error(
       `${r.status} ${u}`
     );
-  }
 
   const j =
     await r.json();
 
-  cache.set(cacheKey,j);
+  cache.set(
+    cacheKey,
+    j
+  );
 
   return j;
 }
 
+
 function localTz(){
 
   return (
-    Intl
-      .DateTimeFormat()
+    Intl.DateTimeFormat()
       .resolvedOptions()
       .timeZone ||
-    "Local"
+    'Local'
   );
+
 }
+
 
 function fmtTime(v){
 
   const d =
     new Date(v);
 
-  return Number.isNaN(
-    d.getTime()
+  if(
+    Number.isNaN(
+      d.getTime()
+    )
   )
-    ? String(v || "")
-    : d.toLocaleString(
-        undefined,
-        {
-          dateStyle:"medium",
-          timeStyle:"short"
-        }
-      );
+    return String(v || '');
+
+  return d.toLocaleString(
+    undefined,
+    {
+      dateStyle:'medium',
+      timeStyle:'medium'
+    }
+  );
+
 }
+
 
 function fmtUtc(v){
 
   return v
-    ? new Date(v).toLocaleString(
-        undefined,
-        {
-          dateStyle:"medium",
-          timeStyle:"short",
-          timeZone:"UTC"
-        }
-      ) + " UTC"
-    : "—";
+    ? new Date(v)
+        .toLocaleString(
+          undefined,
+          {
+            dateStyle:'medium',
+            timeStyle:'medium',
+            timeZone:'UTC'
+          }
+        ) + ' UTC'
+    : '—';
+
 }
+
 
 function formatPower(v){
 
   const raw =
-    String(v ?? "").trim();
+    String(v ?? '').trim();
 
-  if(!raw){
-    return "";
-  }
+  if(!raw)
+    return '';
 
   const n =
     Number(
-      raw.replace(/,/g,"")
+      raw.replace(/,/g,'')
     );
 
-  if(!Number.isFinite(n)){
+  if(!Number.isFinite(n))
     return raw;
-  }
 
-  if(n === 0){
-    return "0";
-  }
+  if(n === 0)
+    return '0';
 
   return (
     n / 1e6
   )
     .toFixed(2)
-    .replace(/\.00$/,"")
-    .replace(/(\.\d)0$/,"$1")
-    + "M";
+    .replace(/\.00$/,'')
+    .replace(/(\.\d)0$/,'$1')
+    + 'M';
+
 }
+
 
 function dateValue(v){
 
   const t =
-    Date.parse(v || "");
+    Date.parse(v || '');
 
   return Number.isFinite(t)
     ? t
     : 0;
+
 }
+
 
 function countdownHtml(v){
 
   const t =
     dateValue(v);
 
-  if(!t){
+  if(!t)
     return esc(v);
-  }
 
   let s =
     Math.floor(
@@ -1000,75 +1043,98 @@ function countdownHtml(v){
     return `
       <span
         class="count red"
-        data-end="${t}"
-      >EXPIRED</span>
+        data-end="${t}">
+        EXPIRED
+      </span>
     `;
+
   }
 
   let h =
-    Math.floor(s / 3600);
+    Math.floor(
+      s / 3600
+    );
 
   s %= 3600;
 
   let m =
-    Math.floor(s / 60);
+    Math.floor(
+      s / 60
+    );
 
   s %= 60;
 
   const c =
     h === 0 && m < 5
-      ? "red"
+      ? 'red'
       : h === 0 && m < 10
-        ? "orange"
-        : "green";
+        ? 'orange'
+        : 'green';
 
   return `
     <span
       class="count ${c}"
-      data-end="${t}"
-    >${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}</span>
+      data-end="${t}">
+      ${String(h).padStart(2,'0')}:
+      ${String(m).padStart(2,'0')}:
+      ${String(s).padStart(2,'0')}
+    </span>
   `;
+
 }
+
 
 function countdownTick(){
 
   document
-    .querySelectorAll("[data-end]")
+    .querySelectorAll(
+      '[data-end]'
+    )
     .forEach(n => {
 
       let s =
         Math.floor(
           (
-            Number(n.dataset.end) -
-            Date.now()
+            Number(n.dataset.end)
+            - Date.now()
           ) / 1000
         );
 
       if(s <= 0){
 
         n.textContent =
-          "EXPIRED";
+          'EXPIRED';
 
         n.className =
-          "count red";
+          'count red';
 
         return;
+
       }
 
       let h =
-        Math.floor(s / 3600);
+        Math.floor(
+          s / 3600
+        );
 
       s %= 3600;
 
       let m =
-        Math.floor(s / 60);
+        Math.floor(
+          s / 60
+        );
 
       s %= 60;
 
       n.textContent =
-        `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+        `${String(h).padStart(2,'0')}:` +
+        `${String(m).padStart(2,'0')}:` +
+        `${String(s).padStart(2,'0')}`;
+
     });
+
 }
+
 
 function unique(rows,k){
 
@@ -1078,7 +1144,7 @@ function unique(rows,k){
         .map(
           r =>
             String(
-              r[k] ?? ""
+              r[k] ?? ''
             ).trim()
         )
         .filter(Boolean)
@@ -1090,22 +1156,24 @@ function unique(rows,k){
         undefined,
         {
           numeric:true,
-          sensitivity:"base"
+          sensitivity:'base'
         }
       )
   );
+
 }
+
 
 function taskCategory(r){
 
   const st =
     String(
-      r.task_status_at_last_seen ?? ""
+      r.task_status_at_last_seen ?? ''
     ).toLowerCase();
 
   const ts =
     String(
-      r.task_status ?? ""
+      r.task_status ?? ''
     ).toLowerCase();
 
   const left =
@@ -1114,91 +1182,90 @@ function taskCategory(r){
     ) || 0;
 
   const completed =
-    st === "completed_on_map" ||
+    st === 'completed_on_map' ||
     String(
-      r.remaining_text ?? ""
-    ).toLowerCase() === "complete" ||
-    ts === "ready to plunder" ||
-    ts === "exhausted";
+      r.remaining_text ?? ''
+    ).toLowerCase() === 'complete' ||
+    ts === 'ready to plunder' ||
+    ts === 'exhausted';
 
   const active =
     !completed ||
-    ts === "active";
+    ts === 'active';
 
   if(
     active ||
-    (left >= 1 && completed)
-  ){
-    return "Ready to Plunder";
-  }
+    left >= 1 && completed
+  )
+    return 'Ready to Plunder';
 
   return completed
-    ? "Exhausted"
-    : ts || "Unknown";
+    ? 'Exhausted'
+    : ts || 'Unknown';
+
 }
+
 
 function taskCatMatch(r,v){
 
-  if(!v){
+  if(!v)
     return true;
-  }
 
   const c =
     taskCategory(r);
 
   if(
-    v === "Ready to Plunder"
-  ){
-    return c === "Ready to Plunder";
-  }
+    v === 'Ready to Plunder'
+  )
+    return c === 'Ready to Plunder';
 
-  if(v === "Active"){
+  if(v === 'Active'){
 
     const st =
       String(
-        r.task_status_at_last_seen ?? ""
+        r.task_status_at_last_seen ?? ''
       ).toLowerCase();
 
     const ts =
       String(
-        r.task_status ?? ""
+        r.task_status ?? ''
       ).toLowerCase();
 
     const completed =
-      st === "completed_on_map" ||
+      st === 'completed_on_map' ||
       String(
-        r.remaining_text ?? ""
-      ).toLowerCase() === "complete" ||
-      ts === "ready to plunder" ||
-      ts === "exhausted";
+        r.remaining_text ?? ''
+      ).toLowerCase() === 'complete' ||
+      ts === 'ready to plunder' ||
+      ts === 'exhausted';
 
     return (
       !completed ||
-      ts === "active"
+      ts === 'active'
     );
+
   }
 
   if(
-    v === "Completed with Plunder"
-  ){
-
+    v === 'Completed with Plunder'
+  )
     return (
-      c === "Ready to Plunder" &&
+      c === 'Ready to Plunder' &&
       Number(
         r.plunders_left || 0
       ) > 0 &&
       String(
-        r.task_status ?? ""
-      ).toLowerCase() !== "active"
+        r.task_status ?? ''
+      ).toLowerCase() !== 'active'
     );
-  }
 
-  if(v === "Exhausted"){
-    return c === "Exhausted";
-  }
+  if(v === 'Exhausted')
+    return c === 'Exhausted';
 
   return true;
+
 }
+
 
 function setupTabs(){
 
@@ -1212,7 +1279,7 @@ function setupTabs(){
   const available =
     server?.tabs || [];
 
-  el("tabs").innerHTML =
+  el('tabs').innerHTML =
     TAB_ORDER
       .filter(
         t =>
@@ -1220,37 +1287,71 @@ function setupTabs(){
       )
       .map(
         t =>
-          `<button class="tab ${tab===t?"active":""}" onclick="switchTab('${t}')">${LABELS[t]}</button>`
+          `<button class="tab ${
+            tab === t
+              ? 'active'
+              : ''
+          }"
+          onclick="switchTab('${t}')">
+            ${LABELS[t]}
+          </button>`
       )
-      .join("");
+      .join('');
+
 }
+
 
 function switchTab(t){
 
   tab = t;
-  sortKey = "";
-  sortDir = "asc";
+
+  sortKey = '';
+
+  sortDir = 'asc';
+
   page = 1;
 
   loadTab();
+
 }
 
-el("prevBtn").onclick = () => {
+
+el('prevBtn').onclick = () => {
 
   if(page > 1){
 
     page--;
 
     renderTable();
+
+    scrollDataTop();
+
   }
+
 };
 
-el("nextBtn").onclick = () => {
+
+el('nextBtn').onclick = () => {
 
   page++;
 
   renderTable();
+
+  scrollDataTop();
+
 };
+
+
+function scrollDataTop(){
+
+  const wrap =
+    el('wrap');
+
+  if(wrap)
+    wrap.scrollTop = 0;
+
+}
+
 
 function setupServerSelect(){
 
@@ -1262,20 +1363,24 @@ function setupServerSelect(){
         ) > Date.now()
     );
 
-  el("serverSelect").innerHTML =
+  el('serverSelect').innerHTML =
     active
       .map(
         s =>
-          `<option value="${esc(s.server)}">Server ${esc(s.server)} • ${fmtTime(s.uploaded_utc)}</option>`
+          `<option value="${esc(s.server)}">
+            Server ${esc(s.server)}
+            — ${fmtTime(s.uploaded_utc)}
+          </option>`
       )
-      .join("");
+      .join('');
 
   if(!active.length){
 
-    el("status").textContent =
-      "No active scans.";
+    el('status').textContent =
+      'No active scans.';
 
     return;
+
   }
 
   if(
@@ -1284,27 +1389,33 @@ function setupServerSelect(){
         String(s.server) ===
         String(currentServer)
     )
-  ){
+  )
     currentServer =
-      String(active[0].server);
-  }
+      String(
+        active[0].server
+      );
 
-  el("serverSelect").value =
+  el('serverSelect').value =
     currentServer;
 
-  el("serverSelect").onchange = () => {
+  el('serverSelect').onchange =
+    () => {
 
-    currentServer =
-      el("serverSelect").value;
+      currentServer =
+        el('serverSelect').value;
 
-    tab = "tasks";
-    sortKey = "";
-    sortDir = "asc";
-    page = 1;
+      tab = 'tasks';
 
-    loadTab();
-  };
+      sortKey = '';
+
+      page = 1;
+
+      loadTab();
+
+    };
+
 }
+
 
 function renderHeader(){
 
@@ -1315,18 +1426,24 @@ function renderHeader(){
         String(currentServer)
     );
 
-  el("serverPill").textContent =
-    `Server ${s?.server || "—"}`;
+  el('serverPill').textContent =
+    `Server ${s?.server || '—'}`;
 
-  el("sourcePill").textContent =
-    `Source ${fmtUtc(s?.latest_source_utc)}`;
+  el('sourcePill').textContent =
+    `Source UTC ${fmtUtc(
+      s?.latest_source_utc
+    )}`;
 
-  el("expiryPill").textContent =
-    `Expires ${fmtTime(s?.expires_utc)}`;
+  el('expiryPill').textContent =
+    `Expires ${fmtTime(
+      s?.expires_utc
+    )}`;
 
-  el("tzPill").textContent =
-    localTz();
+  el('tzPill').textContent =
+    `Local TZ ${localTz()}`;
+
 }
+
 
 function renderControls(){
 
@@ -1334,7 +1451,7 @@ function renderControls(){
     CFG[tab];
 
   let h =
-    '<input id="search" type="text" placeholder="Search…">';
+    '<input id="search" type="text" placeholder="Search data…">';
 
   for(
     const f of c.filters
@@ -1342,29 +1459,37 @@ function renderControls(){
 
     const vals =
       f[2] ||
-      unique(rows,f[1]);
+      unique(
+        rows,
+        f[1]
+      );
 
     h += `
       <select
         data-f="${esc(f[1])}"
-        class="select"
-      >
+        class="select">
+
         <option value="">
           ${esc(f[0])}: All
         </option>
 
-        ${vals
-          .map(
-            v =>
-              `<option value="${esc(v)}">${esc(v)}</option>`
-          )
-          .join("")}
+        ${
+          vals
+            .map(
+              v =>
+                `<option value="${esc(v)}">
+                  ${esc(v)}
+                </option>`
+            )
+            .join('')
+        }
 
       </select>
     `;
+
   }
 
-  if(tab === "players"){
+  if(tab === 'players'){
 
     h += `
       <input
@@ -1372,121 +1497,120 @@ function renderControls(){
         type="number"
         min="0"
         max="99"
-        placeholder="Min HQ"
-      >
+        placeholder="Min HQ">
 
       <input
         id="hqMax"
         type="number"
         min="0"
         max="99"
-        placeholder="Max HQ"
-      >
+        placeholder="Max HQ">
     `;
+
   }
 
   h += `
-    <select
-      id="sort"
-      class="select"
-    >
+    <select id="sort" class="select">
       <option value="">
-        Sort: Default
+        Sort By: Default
       </option>
 
-      ${c.sorts
-        .map(
-          s =>
-            `<option value="${s[1]}">${s[0]}</option>`
-        )
-        .join("")}
+      ${
+        c.sorts
+          .map(
+            s =>
+              `<option value="${s[1]}">
+                ${s[0]}
+              </option>`
+          )
+          .join('')
+      }
     </select>
 
-    <select
-      id="direction"
-      class="select"
-    >
+    <select id="direction" class="select">
       <option value="asc">
-        Asc ↑
+        Ascending ↑
       </option>
 
       <option value="desc">
-        Desc ↓
+        Descending ↓
       </option>
     </select>
 
-    <select
-      id="pageSize"
-      class="select"
-    >
+    <select id="pageSize" class="select">
+
       <option value="50">
-        50
+        50 rows
       </option>
 
       <option value="100" selected>
-        100
+        100 rows
       </option>
 
       <option value="250">
-        250
+        250 rows
       </option>
 
       <option value="500">
-        500
+        500 rows
       </option>
 
       <option value="1000">
-        1,000
+        1,000 rows
       </option>
 
       <option value="all">
-        All
+        All rows
       </option>
+
     </select>
 
-    <button
-      onclick="resetView()"
-      title="Reset filters and sorting"
-    >Reset</button>
+    <button onclick="resetView()">
+      Reset
+    </button>
   `;
 
-  el("controls").innerHTML =
-    h;
+  el('controls').innerHTML = h;
 
-  el("direction").value =
+  el('direction').value =
     sortDir;
 
-  el("sort").value =
+  el('sort').value =
     sortKey;
 
-  el("search").oninput =
+  el('search').oninput =
     () => {
 
       page = 1;
+
       renderTable();
 
     };
 
-  el("controls")
+
+  el('controls')
     .querySelectorAll(
       'select[data-f]'
     )
     .forEach(
       x =>
-        x.onchange = () => {
+        x.onchange =
+          () => {
 
-          page = 1;
-          renderTable();
+            page = 1;
 
-        }
+            renderTable();
+
+          }
     );
 
-  if(tab === "players"){
+
+  if(tab === 'players'){
 
     for(
       const id of [
-        "hqMin",
-        "hqMax"
+        'hqMin',
+        'hqMax'
       ]
     ){
 
@@ -1494,63 +1618,78 @@ function renderControls(){
         () => {
 
           page = 1;
+
           renderTable();
 
         };
+
     }
+
   }
 
-  el("sort").onchange =
+
+  el('sort').onchange =
     () => {
 
       sortKey =
-        el("sort").value;
+        el('sort').value;
 
       sortDir =
-        el("direction").value;
+        el('direction').value;
 
       page = 1;
 
       renderTable();
+
     };
 
-  el("direction").onchange =
+
+  el('direction').onchange =
     () => {
 
       sortDir =
-        el("direction").value;
+        el('direction').value;
 
       page = 1;
 
       renderTable();
+
     };
 
-  el("pageSize").onchange =
+
+  el('pageSize').onchange =
     () => {
 
       pageSize =
-        el("pageSize").value ===
-        "all"
-          ? "all"
+        el('pageSize').value === 'all'
+          ? 'all'
           : Number(
-              el("pageSize").value
+              el('pageSize').value
             );
 
       page = 1;
 
       renderTable();
+
     };
+
 }
+
 
 function resetView(){
 
-  sortKey = "";
-  sortDir = "asc";
+  sortKey = '';
+
+  sortDir = 'asc';
+
   page = 1;
 
   renderControls();
+
   renderTable();
+
 }
+
 
 function filterRows(){
 
@@ -1559,8 +1698,8 @@ function filterRows(){
 
   const q =
     (
-      el("search")?.value ||
-      ""
+      el('search')?.value ||
+      ''
     )
       .toLowerCase()
       .trim();
@@ -1572,26 +1711,27 @@ function filterRows(){
         r =>
           Object
             .values(r)
-            .join(" ")
+            .join(' ')
             .toLowerCase()
             .includes(q)
       );
+
   }
 
-  el("controls")
+
+  el('controls')
     .querySelectorAll(
-      "select[data-f]"
+      'select[data-f]'
     )
     .forEach(
       s => {
 
-        if(!s.value){
+        if(!s.value)
           return;
-        }
 
         if(
           s.dataset.f ===
-          "__task_category"
+          '__task_category'
         ){
 
           x =
@@ -1609,52 +1749,68 @@ function filterRows(){
             x.filter(
               r =>
                 String(
-                  r[s.dataset.f] ?? ""
-                ) === s.value
+                  r[
+                    s.dataset.f
+                  ] ?? ''
+                ) ===
+                s.value
             );
+
         }
+
       }
     );
 
-  if(tab === "players"){
+
+  if(tab === 'players'){
 
     const mi =
-      el("hqMin")?.value;
+      el('hqMin')?.value;
 
     const ma =
-      el("hqMax")?.value;
+      el('hqMax')?.value;
 
-    if(mi !== ""){
-
-      x =
-        x.filter(
-          r =>
-            (Number(
-              r.hq_level
-            ) || 0) >= Number(mi)
-        );
-    }
-
-    if(ma !== ""){
+    if(mi !== ''){
 
       x =
         x.filter(
           r =>
-            (Number(
-              r.hq_level
-            ) || 0) <= Number(ma)
+            (
+              Number(
+                r.hq_level
+              ) || 0
+            ) >=
+            Number(mi)
         );
+
     }
+
+    if(ma !== ''){
+
+      x =
+        x.filter(
+          r =>
+            (
+              Number(
+                r.hq_level
+              ) || 0
+            ) <=
+            Number(ma)
+        );
+
+    }
+
   }
 
   return x;
+
 }
+
 
 function sortRows(x){
 
-  if(!sortKey){
+  if(!sortKey)
     return x;
-  }
 
   const type =
     (
@@ -1663,18 +1819,18 @@ function sortRows(x){
           s[1] ===
           sortKey
       ) || []
-    )[2] || "text";
+    )[2] || 'text';
 
   return x.sort(
     (a,b) => {
 
       let av =
-        a[sortKey] ?? "";
+        a[sortKey] ?? '';
 
       let bv =
-        b[sortKey] ?? "";
+        b[sortKey] ?? '';
 
-      if(type === "num"){
+      if(type === 'num'){
 
         av =
           Number(av) || 0;
@@ -1682,7 +1838,7 @@ function sortRows(x){
         bv =
           Number(bv) || 0;
 
-      }else if(type === "date"){
+      }else if(type === 'date'){
 
         av =
           dateValue(av);
@@ -1699,62 +1855,70 @@ function sortRows(x){
         bv =
           String(bv)
             .toLowerCase();
+
       }
 
-      if(av < bv){
-        return sortDir === "asc"
+      if(av < bv)
+        return sortDir === 'asc'
           ? -1
           : 1;
-      }
 
-      if(av > bv){
-        return sortDir === "asc"
+      if(av > bv)
+        return sortDir === 'asc'
           ? 1
           : -1;
-      }
 
       return 0;
+
     }
   );
+
 }
+
 
 function headerSort(k){
 
   if(
     !CFG[tab].sorts.some(
-      s =>
-        s[1] === k
+      s => s[1] === k
     )
-  ){
+  )
     return;
-  }
 
   if(sortKey === k){
 
     sortDir =
-      sortDir === "asc"
-        ? "desc"
-        : "asc";
+      sortDir === 'asc'
+        ? 'desc'
+        : 'asc';
 
   }else{
 
     sortKey = k;
-    sortDir = "asc";
+
+    sortDir = 'asc';
+
   }
 
   renderControls();
+
   renderTable();
+
 }
+
 
 function headerValue(key){
 
   return key
-    .replaceAll("_"," ")
+    .replaceAll('_',' ')
     .replace(
       /\b\w/g,
-      m => m.toUpperCase()
+      m =>
+        m.toUpperCase()
     );
+
 }
+
 
 function renderTable(){
 
@@ -1764,204 +1928,244 @@ function renderTable(){
     );
 
   const cols =
-    preferred[tab].filter(
-      k =>
-        f.some(
-          r =>
-            Object.prototype.hasOwnProperty.call(
-              r,
-              k
-            )
-        ) ||
-        rows.some(
-          r =>
-            Object.prototype.hasOwnProperty.call(
-              r,
-              k
-            )
-        )
-    );
+    preferred[tab]
+      .filter(
+        k =>
+          f.some(
+            r =>
+              Object.prototype.hasOwnProperty.call(
+                r,
+                k
+              )
+          ) ||
+          rows.some(
+            r =>
+              Object.prototype.hasOwnProperty.call(
+                r,
+                k
+              )
+          )
+      );
+
 
   const size =
-    pageSize === "all"
+    pageSize === 'all'
       ? Math.max(
           f.length,
           1
         )
       : pageSize;
 
+
   const pages =
     Math.max(
       1,
       Math.ceil(
-        f.length /
-        size
+        f.length / size
       )
     );
 
-  if(page > pages){
+
+  if(page > pages)
     page = pages;
-  }
+
 
   const start =
     (page - 1) *
     size;
 
+
   const shown =
-    pageSize === "all"
+    pageSize === 'all'
       ? f
       : f.slice(
           start,
           start + size
         );
 
-  el("thead").innerHTML = `
-    <tr>
-      ${cols
-        .map(
-          k =>
-            `<th onclick="headerSort('${k}')">${esc(headerValue(k))} ${
-              sortKey === k
-                ? (
-                    sortDir === "asc"
-                      ? "↑"
-                      : "↓"
-                  )
-                : "↕"
-            }</th>`
-        )
-        .join("")}
-    </tr>
-  `;
 
-  el("tbody").innerHTML =
+  el('thead').innerHTML =
+    `
+      <tr>
+        ${
+          cols
+            .map(
+              k =>
+                `
+                <th
+                  onclick="headerSort('${k}')">
+
+                  ${esc(
+                    headerValue(k)
+                  )}
+
+                  ${
+                    sortKey === k
+                      ? (
+                          sortDir === 'asc'
+                            ? '↑'
+                            : '↓'
+                        )
+                      : '↕'
+                  }
+
+                </th>
+                `
+            )
+            .join('')
+        }
+      </tr>
+    `;
+
+
+  el('tbody').innerHTML =
     shown
       .map(
-        r => `
+        r =>
+          `
           <tr>
-            ${cols
-              .map(
-                k => {
+            ${
+              cols
+                .map(
+                  k => {
 
-                  let v =
-                    r[k] ?? "";
+                    let v =
+                      r[k] ?? '';
 
-                  if(
-                    [
-                      "task_end_utc",
-                      "task_map_expiry_utc",
-                      "shield_until",
-                      "last_seen_utc",
-                      "last_seen",
-                      "live_updated_at",
-                      "arrive_utc"
-                    ].includes(k) &&
-                    v
-                  ){
+
+                    if(
+                      [
+                        'task_end_utc',
+                        'task_map_expiry_utc',
+                        'shield_until',
+                        'last_seen_utc',
+                        'last_seen',
+                        'live_updated_at',
+                        'arrive_utc'
+                      ].includes(k) &&
+                      v
+                    ){
+
+                      return `
+                        <td>
+                          ${countdownHtml(v)}
+                        </td>
+                      `;
+
+                    }
+
+
+                    if(k === 'task_status'){
+
+                      return `
+                        <td>
+                          ${esc(
+                            taskCategory(r)
+                          )}
+                        </td>
+                      `;
+
+                    }
+
+
+                    if(k === 'task_star'){
+
+                      return `
+                        <td class="star">
+                          ${
+                            '★'.repeat(
+                              Number(v) || 0
+                            )
+                          }
+                        </td>
+                      `;
+
+                    }
+
+
+                    if(
+                      [
+                        'power_value',
+                        'power',
+                        'squad_power',
+                        'troops_value'
+                      ].includes(k)
+                    ){
+
+                      return `
+                        <td class="power">
+                          ${esc(
+                            formatPower(v)
+                          )}
+                        </td>
+                      `;
+
+                    }
+
 
                     return `
                       <td>
-                        ${countdownHtml(v)}
+                        ${esc(v)}
                       </td>
                     `;
+
                   }
-
-                  if(k === "task_status"){
-
-                    return `
-                      <td>
-                        ${esc(
-                          taskCategory(r)
-                        )}
-                      </td>
-                    `;
-                  }
-
-                  if(k === "task_star"){
-
-                    return `
-                      <td class="star">
-                        ${
-                          "★".repeat(
-                            Number(v) || 0
-                          )
-                        }
-                      </td>
-                    `;
-                  }
-
-                  if(
-                    [
-                      "power_value",
-                      "power",
-                      "squad_power",
-                      "troops_value"
-                    ].includes(k)
-                  ){
-
-                    return `
-                      <td class="power">
-                        ${esc(
-                          formatPower(v)
-                        )}
-                      </td>
-                    `;
-                  }
-
-                  return `
-                    <td>
-                      ${esc(v)}
-                    </td>
-                  `;
-                }
-              )
-              .join("")}
+                )
+                .join('')
+            }
           </tr>
-        `
+          `
       )
-      .join("")
+      .join('')
       ||
       `
         <tr>
           <td
             class="empty"
-            colspan="${Math.max(
-              cols.length,
-              1
-            )}"
-          >
+            colspan="${Math.max(cols.length,1)}">
             No matching data
           </td>
         </tr>
       `;
 
-  el("rowsInfo").textContent =
-    `${f.length.toLocaleString()} matching / ${rows.length.toLocaleString()} total`;
 
-  el("pageInfo").textContent =
-    pageSize === "all"
-      ? "All"
+  el('rowsInfo').textContent =
+    `${f.length.toLocaleString()} matching / ` +
+    `${rows.length.toLocaleString()} total`;
+
+
+  el('pageInfo').textContent =
+    pageSize === 'all'
+      ? 'All'
       : `${page} / ${pages}`;
 
-  el("prevBtn").disabled =
+
+  el('prevBtn').disabled =
     page <= 1 ||
-    pageSize === "all";
+    pageSize === 'all';
 
-  el("nextBtn").disabled =
+
+  el('nextBtn').disabled =
     page >= pages ||
-    pageSize === "all";
+    pageSize === 'all';
 
-  el("status").textContent =
-    `${LABELS[tab]} • ${fmtTime(new Date())} • ${localTz()}`;
 
-  el("wrap").scrollTop = 0;
+  el('status').textContent =
+    `${LABELS[tab]} · ` +
+    `${fmtTime(new Date())} ` +
+    `${localTz()}`;
+
+
+  scrollDataTop();
+
 }
+
 
 async function loadTab(){
 
-  if(!safeBase()){
+  if(!safeBase())
     return;
-  }
+
 
   const s =
     indexData.servers.find(
@@ -1970,50 +2174,66 @@ async function loadTab(){
         String(currentServer)
     );
 
-  if(!s){
+
+  if(!s)
     return;
-  }
+
 
   renderHeader();
+
   setupTabs();
 
+
   const key =
-    `${currentServer}:${s.uploaded_utc}:${tab}`;
+    `${currentServer}:` +
+    `${s.uploaded_utc}:` +
+    `${tab}`;
+
 
   const cached =
     cache.get(key);
+
 
   if(cached){
 
     rows = cached;
 
     renderControls();
+
     renderTable();
 
     return;
+
   }
 
-  el("status").textContent =
+
+  el('status').textContent =
     `Loading ${LABELS[tab]}…`;
+
 
   try{
 
     rows =
       await getJson(
         url(
-          `servers/${encodeURIComponent(
+          `servers/` +
+          `${encodeURIComponent(
             currentServer
-          )}/${tab}.json`
+          )}/` +
+          `${tab}.json`
         ),
         key
       );
+
 
     cache.set(
       key,
       rows
     );
 
+
     renderControls();
+
     renderTable();
 
   }catch(e){
@@ -2022,54 +2242,64 @@ async function loadTab(){
 
     renderControls();
 
-    el("tbody").innerHTML = `
-      <tr>
-        <td
-          class="empty"
-          colspan="1"
-        >
-          ${esc(e.message)}
-        </td>
-      </tr>
-    `;
+    el('tbody').innerHTML =
+      `
+        <tr>
+          <td
+            class="empty"
+            colspan="20">
+            ${esc(e.message)}
+          </td>
+        </tr>
+      `;
 
-    el("status").textContent =
-      "Data load failed";
+    el('status').textContent =
+      'Data load failed';
+
   }
+
 }
+
 
 async function boot(){
 
-  if(!safeBase()){
+  if(!safeBase())
     return;
-  }
+
 
   try{
 
     indexData =
       await getJson(
-        url("servers.json"),
-        "index"
+        url('servers.json'),
+        'index'
       );
 
+
     setupServerSelect();
+
     setupTabs();
+
     renderHeader();
 
     await loadTab();
 
   }catch(e){
 
-    el("status").textContent =
-      "Could not load scanner server list: " +
+    el('status').textContent =
+      'Could not load scanner server list: ' +
       e.message;
+
   }
+
 }
+
 
 setInterval(
   countdownTick,
   1000
 );
+
 
 boot();
 
