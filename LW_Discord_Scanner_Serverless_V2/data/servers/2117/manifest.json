@@ -1,21 +1,19 @@
 {
   "server": "2117",
   "source_name": "lwmap_all_data_tabs_server_2117_20261226_035443.zip",
-  "uploaded_utc": "2026-12-26T11:06:25.855Z",
-  "expires_utc": "2026-12-27T11:06:25.855Z",
-  "latest_source_utc": "2026-12-26T11:05:13.005669+00:00",
+  "uploaded_utc": "2026-12-26T15:37:57.041Z",
+  "expires_utc": "2026-12-27T15:37:57.041Z",
+  "latest_source_utc": "2026-12-26T15:34:43Z",
   "tabs": [
     "tasks",
     "players",
     "resources",
-    "trucks",
-    "squads"
+    "trucks"
   ],
   "counts": {
-    "tasks": 1498,
-    "players": 7172,
-    "resources": 7814,
-    "trucks": 669,
-    "squads": 1635
+    "tasks": 1,
+    "players": 6879,
+    "resources": 6516,
+    "trucks": 109
   }
 }
