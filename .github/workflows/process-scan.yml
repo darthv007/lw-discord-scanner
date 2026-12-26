@@ -7,14 +7,17 @@ on:
         description: Scanner attachment URL
         required: true
         type: string
+
       filename:
         description: Scanner filename
         required: true
         type: string
+
       channel_id:
         description: Discord channel ID
         required: true
         type: string
+
       guild_id:
         description: Discord guild ID
         required: false
@@ -22,6 +25,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: lw-scanner-main
+  cancel-in-progress: false
 
 jobs:
   process:
@@ -47,6 +54,7 @@ jobs:
           CHANNEL_ID: ${{ inputs.channel_id }}
         run: |
           cd LW_Discord_Scanner_Serverless_V2
+
           node scripts/process-scan.mjs \
             --attachment-url "$ATTACHMENT_URL" \
             --filename "$SCAN_FILENAME" \
@@ -68,7 +76,7 @@ jobs:
           echo "Force-adding generated scanner data..."
           git add -f LW_Discord_Scanner_Serverless_V2/data
 
-          echo "Staged changes:"
+          echo "Staged files:"
           git status --short
 
           if git diff --cached --quiet; then
@@ -78,7 +86,9 @@ jobs:
 
           git commit -m "Update LW scanner snapshot"
 
+          echo "Syncing with latest main..."
           git fetch origin main
           git rebase origin/main
 
+          echo "Pushing updated main..."
           git push origin HEAD:main
