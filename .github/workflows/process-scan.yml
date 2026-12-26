@@ -1,69 +1,3 @@
-name: Process LW Scanner Upload
-
-on:
-  workflow_dispatch:
-    inputs:
-      attachment_url:
-        description: Scanner attachment URL
-        required: true
-        type: string
-
-      filename:
-        description: Scanner filename
-        required: true
-        type: string
-
-      channel_id:
-        description: Discord channel ID
-        required: true
-        type: string
-
-      guild_id:
-        description: Discord guild ID
-        required: false
-        type: string
-
-permissions:
-  contents: write
-
-jobs:
-  process:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Process scanner upload
-        env:
-          VIEWER_BASE_URL: ${{ secrets.VIEWER_BASE_URL }}
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          ATTACHMENT_URL: ${{ inputs.attachment_url }}
-          SCAN_FILENAME: ${{ inputs.filename }}
-          CHANNEL_ID: ${{ inputs.channel_id }}
-        run: |
-          cd LW_Discord_Scanner_Serverless_V2
-
-          node scripts/process-scan.mjs \
-            --attachment-url "$ATTACHMENT_URL" \
-            --filename "$SCAN_FILENAME" \
-            --channel-id "$CHANNEL_ID"
-
-      - name: Show generated data
-        run: |
-          echo "Generated scanner files:"
-          find LW_Discord_Scanner_Serverless_V2/data \
-            -maxdepth 3 \
-            -type f \
-            -print | sort
-
       - name: Commit scanner data
         run: |
           git config user.name "lw-scanner-bot"
@@ -72,12 +6,19 @@ jobs:
           echo "Force-adding generated scanner data..."
           git add -f LW_Discord_Scanner_Serverless_V2/data
 
-          echo "Staged changes:"
+          echo "Staged files:"
           git status --short
 
           if git diff --cached --quiet; then
             echo "No scanner data changes to commit."
-          else
-            git commit -m "Update LW scanner snapshot"
-            git push
+            exit 0
           fi
+
+          git commit -m "Update LW scanner snapshot"
+
+          echo "Syncing with latest main..."
+          git fetch origin main
+          git rebase origin/main
+
+          echo "Pushing updated main..."
+          git push origin HEAD:main
