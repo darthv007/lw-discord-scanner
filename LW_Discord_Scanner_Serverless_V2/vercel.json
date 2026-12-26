@@ -3,5 +3,11 @@
     "api/discord.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/data-proxy/:path*",
+      "destination": "https://raw.githubusercontent.com/darthv007/lw-discord-scanner/main/LW_Discord_Scanner_Serverless_V2/data/:path*"
+    }
+  ]
 }
