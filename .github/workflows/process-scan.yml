@@ -46,10 +46,16 @@ jobs:
             --filename "$SCAN_FILENAME" \
             --channel-id "$CHANNEL_ID"
 
-      - name: Commit scanner data
+         - name: Commit scanner data
         run: |
           git config user.name "lw-scanner-bot"
           git config user.email "lw-scanner-bot@users.noreply.github.com"
-          git add LW_Discord_Scanner_Serverless_V2/data
-          git diff --cached --quiet || git commit -m "Update LW scanner snapshot"
+
+          git add -f LW_Discord_Scanner_Serverless_V2/data
+
+          git status --short
+
+          git diff --cached --quiet || \
+            git commit -m "Update LW scanner snapshot"
+
           git push
