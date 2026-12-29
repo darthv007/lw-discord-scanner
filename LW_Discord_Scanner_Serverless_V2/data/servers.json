@@ -1,8 +1,27 @@
 {
-  "generated_utc": "2026-12-29T05:11:39.820Z",
+  "generated_utc": "2026-12-29T05:16:08.662Z",
   "max_servers": 25,
   "retention_hours": 24,
   "servers": [
+    {
+      "server": "2092",
+      "source_name": "2092.zip",
+      "uploaded_utc": "2026-12-29T05:16:08.627Z",
+      "expires_utc": "2026-12-30T05:16:08.627Z",
+      "latest_source_utc": "2026-12-29T05:13:38Z",
+      "tabs": [
+        "tasks",
+        "players",
+        "resources",
+        "trucks"
+      ],
+      "counts": {
+        "tasks": 604,
+        "players": 1449,
+        "resources": 2070,
+        "trucks": 57
+      }
+    },
     {
       "server": "2091",
       "source_name": "2091.zip",
@@ -172,25 +191,6 @@
         "players": 5085,
         "resources": 6218,
         "trucks": 357
-      }
-    },
-    {
-      "server": "2092",
-      "source_name": "2092.zip",
-      "uploaded_utc": "2026-12-28T07:37:48.102Z",
-      "expires_utc": "2026-12-29T07:37:48.102Z",
-      "latest_source_utc": "2026-12-28T07:36:02Z",
-      "tabs": [
-        "tasks",
-        "players",
-        "resources",
-        "trucks"
-      ],
-      "counts": {
-        "tasks": 1227,
-        "players": 4011,
-        "resources": 5849,
-        "trucks": 281
       }
     },
     {
