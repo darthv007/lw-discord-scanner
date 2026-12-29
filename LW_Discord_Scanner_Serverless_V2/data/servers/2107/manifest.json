@@ -1,9 +1,9 @@
 {
   "server": "2107",
   "source_name": "2107.zip",
-  "uploaded_utc": "2026-12-28T08:08:44.736Z",
-  "expires_utc": "2026-12-29T08:08:44.736Z",
-  "latest_source_utc": "2026-12-28T08:07:25Z",
+  "uploaded_utc": "2026-12-29T05:42:09.807Z",
+  "expires_utc": "2026-12-30T05:42:09.807Z",
+  "latest_source_utc": "2026-12-29T05:40:11Z",
   "tabs": [
     "tasks",
     "players",
@@ -11,9 +11,9 @@
     "trucks"
   ],
   "counts": {
-    "tasks": 1814,
-    "players": 4287,
-    "resources": 6752,
-    "trucks": 498
+    "tasks": 2195,
+    "players": 2681,
+    "resources": 4464,
+    "trucks": 426
   }
 }
