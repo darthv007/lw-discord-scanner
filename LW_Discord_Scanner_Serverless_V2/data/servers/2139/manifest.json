@@ -1,0 +1,19 @@
+{
+  "server": "2139",
+  "source_name": "2139.zip",
+  "uploaded_utc": "2026-12-31T07:23:32.235Z",
+  "expires_utc": "2027-01-01T07:23:32.235Z",
+  "latest_source_utc": "2026-12-31T07:21:46Z",
+  "tabs": [
+    "tasks",
+    "players",
+    "resources",
+    "trucks"
+  ],
+  "counts": {
+    "tasks": 2565,
+    "players": 5524,
+    "resources": 7107,
+    "trucks": 809
+  }
+}
