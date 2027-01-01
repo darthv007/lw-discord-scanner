@@ -1,0 +1,19 @@
+{
+  "server": "2128",
+  "source_name": "2128.zip",
+  "uploaded_utc": "2027-01-01T06:07:00.211Z",
+  "expires_utc": "2027-01-02T06:07:00.211Z",
+  "latest_source_utc": "2027-01-01T05:49:04Z",
+  "tabs": [
+    "tasks",
+    "players",
+    "resources",
+    "trucks"
+  ],
+  "counts": {
+    "tasks": 958,
+    "players": 4269,
+    "resources": 2565,
+    "trucks": 93
+  }
+}
