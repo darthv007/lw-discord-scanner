@@ -1,0 +1,19 @@
+{
+  "server": "2131",
+  "source_name": "lwmap_all_tabs_server_2131_20270102_101644.zip",
+  "uploaded_utc": "2027-01-02T04:48:37.079Z",
+  "expires_utc": "2027-01-03T04:48:37.079Z",
+  "latest_source_utc": "2027-01-02T04:44:04Z",
+  "tabs": [
+    "tasks",
+    "players",
+    "resources",
+    "trucks"
+  ],
+  "counts": {
+    "tasks": 352,
+    "players": 7350,
+    "resources": 7991,
+    "trucks": 319
+  }
+}
